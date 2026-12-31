@@ -100,6 +100,48 @@
       --warn-soft: rgba(251, 191, 36, 0.14);
       --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
     }
+:root[data-theme="amber"] {
+      --bg: #FFFBEB;
+      --surface: #FFFFFF;
+      --surface-soft: #FEF3C7;
+      --border: #FDE68A;
+      --ink: #451A03;
+      --muted: #92400E;
+      --primary: #EA580C;
+      --primary-hover: #C2410C;
+      --primary-soft: #FFEDD5;
+      --protein: #EA580C;
+      --carbs: #D97706;
+      --fat: #DC2626;
+      --fiber: #059669;
+      --water: #0284C7;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --warn: #B45309;
+      --warn-soft: #FEF3C7;
+      --shadow: 0 2px 10px rgba(234, 88, 12, 0.08);
+    }
+    :root[data-theme="coral"] {
+      --bg: #FFF5F5;
+      --surface: #FFFFFF;
+      --surface-soft: #FFE4E6;
+      --border: #FECDD3;
+      --ink: #4C0519;
+      --muted: #9F1239;
+      --primary: #F43F5E;
+      --primary-hover: #E11D48;
+      --primary-soft: #FFE4E6;
+      --protein: #E11D48;
+      --carbs: #F97316;
+      --fat: #D97706;
+      --fiber: #0D9488;
+      --water: #0284C7;
+      --danger: #BE123C;
+      --danger-soft: #FFE4E6;
+      --warn: #C2410C;
+      --warn-soft: #FFEDD5;
+      --shadow: 0 2px 10px rgba(244, 63, 94, 0.08);
+    }
 
     /* ==================== BASE & RESET ==================== */
     * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
@@ -316,14 +358,14 @@
     }
     @media (max-width: 640px) {
       html, body { font-size: 13.5px; }
-      .header-inner { padding: 8px 10px; gap: 6px; }
+      .header-inner { padding: 8px 10px; gap: 6px; flex-wrap: wrap; overflow: hidden; }
       .brand-logo { width: 28px; height: 28px; border-radius: 8px; }
       .brand-title { font-size: 14px; }
       .brand-sub { display: none; }
-.sidebar, .main-col, .card, .hero-top { min-width: 0; max-width: 100%; }
-      .header-inner { overflow: hidden; }
-      .theme-dots { padding: 3px 5px; gap: 4px; }
-      .theme-dot { width: 12px; height: 12px; }
+      .sidebar, .main-col, .card, .hero-top { min-width: 0; max-width: 100%; }
+      .header-actions { width: 100%; justify-content: space-between; gap: 4px; }
+      .theme-dots { padding: 3px 6px; gap: 5px; }
+      .theme-dot { width: 13px; height: 13px; }
       .icon-btn { height: 28px; padding: 0 7px; font-size: 11px; }
       .icon-btn .hide-mobile { display: none; }
       .card { padding: 10px 12px; border-radius: 12px; }
@@ -476,6 +518,8 @@
           <button class="theme-dot" data-theme-btn="mint" onclick="setTheme('mint')" style="background:#0F766E" title="森林薄荷"></button>
           <button class="theme-dot" data-theme-btn="cocoa" onclick="setTheme('cocoa')" style="background:#7C4A32" title="燕麥可可"></button>
           <button class="theme-dot" data-theme-btn="obsidian" onclick="setTheme('obsidian')" style="background:#1E293B" title="夜幕暗黑"></button>
+<button class="theme-dot" data-theme-btn="amber" onclick="setTheme('amber')" style="background:#EA580C" title="蜜柑陽光"></button>
+          <button class="theme-dot" data-theme-btn="coral" onclick="setTheme('coral')" style="background:#F43F5E" title="珊瑚橘粉"></button>
         </div>
 
         <button class="icon-btn primary-soft" onclick="openCoachModal()" title="AI 飲食建議">
@@ -631,17 +675,16 @@
           <button class="seg-tab" id="cap-mode-label" onclick="setCaptureMode('label')">拍包裝營養標示</button>
         </div>
 
-        <label style="cursor:pointer;display:block;">
-          <input type="file" id="cap-file-camera" accept="image/*" capture="environment" style="display:none" onchange="onPhotoFile(event)" />
-          <div id="cap-dropzone" style="border:2px dashed var(--border);border-radius:12px;padding:18px;text-align:center;background:var(--surface-soft);">
-            <img id="cap-preview" style="display:none;max-height:170px;margin:0 auto 6px;border-radius:10px;object-fit:cover;" alt="預覽" />
-            <div id="cap-placeholder">
-              <div style="font-size:26px;margin-bottom:4px;">📷</div>
-              <div style="font-size:13px;font-weight:700;">點擊拍照或上傳餐點照片</div>
-              <div style="font-size:11px;color:var(--muted);margin-top:2px;">辨識後會進入「確認成分表」，不會直接寫入</div>
-            </div>
+        <div id="cap-dropzone" onclick="startLiveCamera()" style="cursor:pointer;border:2px dashed var(--border);border-radius:12px;padding:14px;text-align:center;background:var(--surface-soft);">
+          <video id="cap-video" autoplay playsinline muted style="display:none;width:100%;max-height:240px;border-radius:10px;object-fit:cover;background:#000;"></video>
+          <button type="button" id="cap-shutter-btn" class="btn-primary" style="display:none;margin:8px auto 0;width:100%;" onclick="event.stopPropagation();takeLivePhoto()">● 拍下這張照片</button>
+          <img id="cap-preview" style="display:none;max-height:180px;margin:0 auto 6px;border-radius:10px;object-fit:cover;" alt="預覽" />
+          <div id="cap-placeholder">
+            <div style="font-size:26px;margin-bottom:4px;">📷</div>
+            <div style="font-size:13px;font-weight:700;">點擊開啟相機即時拍照</div>
+            <div style="font-size:11px;color:var(--muted);margin-top:2px;">辨識後會進入「確認成分表」，不會直接寫入</div>
           </div>
-        </label>
+        </div>
 
         <label style="text-align:center;cursor:pointer;display:block;">
           <input type="file" accept="image/*" style="display:none" onchange="onPhotoFile(event)" />
@@ -847,6 +890,8 @@
             <button class="btn-secondary" onclick="setTheme('mint')" style="justify-content:flex-start;"><span style="width:12px;height:12px;border-radius:50%;background:#0F766E;display:inline-block;"></span> 森林薄荷</button>
             <button class="btn-secondary" onclick="setTheme('cocoa')" style="justify-content:flex-start;"><span style="width:12px;height:12px;border-radius:50%;background:#7C4A32;display:inline-block;"></span> 燕麥可可</button>
             <button class="btn-secondary" onclick="setTheme('obsidian')" style="justify-content:flex-start;"><span style="width:12px;height:12px;border-radius:50%;background:#0F172A;border:1px solid #94A3B8;display:inline-block;"></span> 夜幕暗黑</button>
+<button class="btn-secondary" onclick="setTheme('amber')" style="justify-content:flex-start;"><span style="width:12px;height:12px;border-radius:50%;background:#EA580C;display:inline-block;"></span> 蜜柑陽光</button>
+            <button class="btn-secondary" onclick="setTheme('coral')" style="justify-content:flex-start;"><span style="width:12px;height:12px;border-radius:50%;background:#F43F5E;display:inline-block;"></span> 珊瑚橘粉</button>
           </div>
         </div>
 
@@ -1082,7 +1127,7 @@ if (!globalCfg.proxyUrl) globalCfg.proxyUrl = DEFAULT_PROXY_URL;
     function setTheme(theme) {
       globalCfg.theme = theme;
       document.documentElement.setAttribute('data-theme', theme);
-      const colors = { glacier: '#0284C7', mint: '#0F766E', cocoa: '#7C4A32', obsidian: '#0F172A' };
+      const colors = { glacier: '#0284C7', mint: '#0F766E', cocoa: '#7C4A32', obsidian: '#0F172A', amber: '#EA580C', coral: '#F43F5E' };
       document.getElementById('meta-theme-color').setAttribute('content', colors[theme] || '#0284C7');
       document.querySelectorAll('.theme-dot').forEach(dot => {
         dot.classList.toggle('active', dot.dataset.themeBtn === theme);
@@ -1101,7 +1146,10 @@ if (!globalCfg.proxyUrl) globalCfg.proxyUrl = DEFAULT_PROXY_URL;
       setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 300); }, 2500);
     }
     function openModal(id) { document.getElementById(id).classList.add('open'); }
-    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function closeModal(id) {
+      if (id === 'capture-modal') stopLiveCamera();
+      document.getElementById(id).classList.remove('open');
+    }
     function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
     function r1(n) { return Math.round(Number(n || 0) * 10) / 10; }
 
@@ -1341,7 +1389,54 @@ if (!globalCfg.proxyUrl) globalCfg.proxyUrl = DEFAULT_PROXY_URL;
     }
 
     // ==================== PHOTO CAPTURE ====================
+    let liveStream = null;
+    function stopLiveCamera() {
+      if (liveStream) {
+        liveStream.getTracks().forEach(t => t.stop());
+        liveStream = null;
+      }
+      const v = document.getElementById('cap-video');
+      const s = document.getElementById('cap-shutter-btn');
+      if (v) { v.srcObject = null; v.style.display = 'none'; }
+      if (s) s.style.display = 'none';
+    }
+    async function startLiveCamera() {
+      if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+        showToast('此瀏覽器不支援即時相機，請改點下方從相簿挑選', 'warn');
+        return;
+      }
+      try {
+        stopLiveCamera();
+        liveStream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: { ideal: 'environment' } }, audio: false });
+        const v = document.getElementById('cap-video');
+        v.srcObject = liveStream;
+        v.style.display = 'block';
+        document.getElementById('cap-shutter-btn').style.display = 'inline-flex';
+        document.getElementById('cap-preview').style.display = 'none';
+        document.getElementById('cap-placeholder').style.display = 'none';
+      } catch (err) {
+        showToast('無法開啟相機（請確認權限），可改從相簿挑選', 'warn');
+      }
+    }
+    function takeLivePhoto() {
+      const v = document.getElementById('cap-video');
+      if (!v || !v.videoWidth) return;
+      const max = 960;
+      let width = v.videoWidth, height = v.videoHeight;
+      if (width > max || height > max) {
+        if (width > height) { height = Math.round(height * max / width); width = max; }
+        else { width = Math.round(width * max / height); height = max; }
+      }
+      const c = document.createElement('canvas');
+      c.width = width; c.height = height;
+      c.getContext('2d').drawImage(v, 0, 0, width, height);
+      pendingImg = c.toDataURL('image/jpeg', 0.72);
+      stopLiveCamera();
+      const p = document.getElementById('cap-preview');
+      p.src = pendingImg; p.style.display = 'block';
+    }
     function openCaptureModal(mode = 'meal') {
+      stopLiveCamera();
       setCaptureMode(mode);
       pendingImg = null;
       document.getElementById('cap-preview').style.display = 'none';
