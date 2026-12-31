@@ -1,0 +1,1795 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" data-theme="glacier">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#0284C7" id="meta-theme-color" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="食光誌" />
+  <title>食光誌 NutriLens｜AI 拍照飲食與全面營養追蹤</title>
+
+  <!-- Google Fonts: Noto Sans TC -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <style>
+    /* ==================== 4 SWITCHABLE COLOR THEMES ==================== */
+    :root, :root[data-theme="glacier"] {
+      --bg: #F8FAFC;
+      --surface: #FFFFFF;
+      --surface-soft: #F1F5F9;
+      --border: #E2E8F0;
+      --ink: #0F172A;
+      --muted: #64748B;
+      --primary: #0284C7;
+      --primary-hover: #0369A1;
+      --primary-soft: #E0F2FE;
+      --protein: #0284C7;
+      --carbs: #0D9488;
+      --fat: #EA580C;
+      --fiber: #7C3AED;
+      --water: #06B6D4;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --warn: #D97706;
+      --warn-soft: #FEF3C7;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+    }
+    :root[data-theme="mint"] {
+      --bg: #F6F8F7;
+      --surface: #FFFFFF;
+      --surface-soft: #EEF2F0;
+      --border: #DCE3DF;
+      --ink: #142621;
+      --muted: #5A6B65;
+      --primary: #0F766E;
+      --primary-hover: #115E59;
+      --primary-soft: #CCFBF1;
+      --protein: #0F766E;
+      --carbs: #2563EB;
+      --fat: #D97706;
+      --fiber: #7C3AED;
+      --water: #0284C7;
+      --danger: #DC2626;
+      --danger-soft: #FEE2E2;
+      --warn: #B45309;
+      --warn-soft: #FEF3C7;
+      --shadow: 0 2px 10px rgba(20, 38, 33, 0.04);
+    }
+    :root[data-theme="cocoa"] {
+      --bg: #FAF8F5;
+      --surface: #FFFFFF;
+      --surface-soft: #F3EFEA;
+      --border: #E6DFD6;
+      --ink: #2B211B;
+      --muted: #78695E;
+      --primary: #7C4A32;
+      --primary-hover: #633A26;
+      --primary-soft: #F2E6DF;
+      --protein: #7C4A32;
+      --carbs: #3D6B5E;
+      --fat: #C26B27;
+      --fiber: #7B5EA7;
+      --water: #3B82A6;
+      --danger: #C53030;
+      --danger-soft: #FEE2E2;
+      --warn: #B76E14;
+      --warn-soft: #FEF3C7;
+      --shadow: 0 2px 10px rgba(43, 33, 27, 0.04);
+    }
+    :root[data-theme="obsidian"] {
+      --bg: #0F172A;
+      --surface: #1E293B;
+      --surface-soft: #283548;
+      --border: #334155;
+      --ink: #F1F5F9;
+      --muted: #94A3B8;
+      --primary: #38BDF8;
+      --primary-hover: #7DD3FC;
+      --primary-soft: rgba(56, 189, 248, 0.16);
+      --protein: #38BDF8;
+      --carbs: #2DD4BF;
+      --fat: #FB923C;
+      --fiber: #A78BFA;
+      --water: #22D3EE;
+      --danger: #F87171;
+      --danger-soft: rgba(248, 113, 113, 0.16);
+      --warn: #FBBF24;
+      --warn-soft: rgba(251, 191, 36, 0.14);
+      --shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+    }
+
+    /* ==================== BASE & RESET ==================== */
+    * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      background-color: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans TC", system-ui, -apple-system, sans-serif;
+      font-size: 14px;
+      line-height: 1.45;
+      min-height: 100vh;
+      overflow-x: hidden;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+    .tabular-nums { font-variant-numeric: tabular-nums; }
+    button, input, select, textarea { font-family: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+    input, select, textarea {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--primary); }
+
+    /* ==================== LAYOUT (DESKTOP-FIRST, COMPACT MOBILE) ==================== */
+    .app-header {
+      position: sticky; top: 0; z-index: 40;
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+    .header-inner {
+      max-width: 1120px; margin: 0 auto;
+      padding: 10px 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .brand { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .brand-logo {
+      width: 32px; height: 32px; border-radius: 10px;
+      background: var(--primary); color: #FFFFFF;
+      display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+    }
+    :root[data-theme="obsidian"] .brand-logo { color: #0F172A; }
+    .brand-title { font-size: 15px; font-weight: 700; letter-spacing: -0.02em; line-height: 1.1; white-space: nowrap; }
+    .brand-sub { font-size: 11px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 170px; }
+
+    .header-actions { display: flex; align-items: center; gap: 6px; flex-shrink: 0; }
+    .theme-dots {
+      display: flex; align-items: center; gap: 5px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 999px; padding: 4px 7px;
+    }
+    .theme-dot {
+      width: 14px; height: 14px; border-radius: 50%;
+      border: 2px solid transparent; transition: transform 0.15s ease;
+    }
+    .theme-dot:hover { transform: scale(1.15); }
+    .theme-dot.active { border-color: var(--ink); transform: scale(1.1); }
+    .icon-btn {
+      height: 32px; padding: 0 9px; border-radius: 9px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+      font-size: 12px; font-weight: 500; color: var(--ink);
+      transition: all 0.15s ease; white-space: nowrap;
+    }
+    .icon-btn:hover { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+    .icon-btn.primary-soft { background: var(--primary-soft); color: var(--primary); border-color: transparent; font-weight: 600; }
+
+    .main-container {
+      max-width: 1120px; margin: 0 auto;
+      padding: 16px;
+      display: grid; grid-template-columns: 380px 1fr; gap: 16px; align-items: start;
+    }
+    .sidebar { position: sticky; top: 68px; display: flex; flex-direction: column; gap: 12px; }
+    .main-col { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      box-shadow: var(--shadow);
+    }
+    .card-title-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    .card-title { font-size: 13.5px; font-weight: 700; color: var(--ink); }
+
+    /* Date Bar */
+    .date-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 12px; padding: 6px 8px;
+    }
+    .date-controls { display: flex; align-items: center; gap: 4px; }
+    .date-nav-btn {
+      width: 28px; height: 28px; border-radius: 8px;
+      display: flex; align-items: center; justify-content: center;
+      color: var(--ink); background: var(--surface-soft);
+    }
+    .date-input { border: none; background: transparent; font-size: 13px; font-weight: 600; padding: 2px 4px; cursor: pointer; }
+    .today-pill {
+      padding: 3px 8px; border-radius: 7px; font-size: 11.5px; font-weight: 600;
+      background: var(--primary-soft); color: var(--primary);
+    }
+
+    /* Hero Calories & Macro Grid */
+    .hero-top { display: grid; grid-template-columns: 118px 1fr; gap: 12px; align-items: center; }
+    .ring-wrap { position: relative; width: 118px; height: 118px; display: flex; align-items: center; justify-content: center; }
+    .ring-wrap svg { transform: rotate(-90deg); width: 118px; height: 118px; }
+    .ring-center { position: absolute; text-align: center; pointer-events: none; }
+    .ring-label { font-size: 10.5px; color: var(--muted); }
+    .ring-val { font-size: 22px; font-weight: 700; line-height: 1.1; color: var(--ink); }
+    .ring-goal { font-size: 10px; color: var(--muted); }
+
+    .macro-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 7px; }
+    .macro-pill {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 10px; padding: 7px 9px;
+    }
+    .macro-pill-head { display: flex; align-items: center; justify-content: space-between; font-size: 11px; color: var(--muted); margin-bottom: 2px; }
+    .macro-pill-val { font-size: 13px; font-weight: 700; color: var(--ink); }
+    .macro-pill-val span { font-size: 10px; font-weight: 400; color: var(--muted); }
+    .mini-bar { height: 4px; width: 100%; background: var(--border); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+    .mini-bar-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+
+    /* Primary Actions */
+    .cta-row { display: grid; grid-template-columns: 1fr auto; gap: 8px; }
+    .btn-primary {
+      background: var(--primary); color: #FFFFFF;
+      border-radius: 11px; padding: 10px 14px;
+      font-size: 13.5px; font-weight: 700;
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+    :root[data-theme="obsidian"] .btn-primary { color: #0F172A; }
+    .btn-primary:hover { background: var(--primary-hover); }
+    .btn-primary:active { transform: scale(0.98); }
+    .btn-secondary {
+      background: var(--surface-soft); color: var(--ink); border: 1px solid var(--border);
+      border-radius: 11px; padding: 10px 12px;
+      font-size: 12.5px; font-weight: 600;
+      display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+    }
+    .btn-secondary:hover { background: var(--primary-soft); color: var(--primary); border-color: var(--primary); }
+
+    /* Quick-Add Horizontal Scroller */
+    .chips-scroll {
+    display: flex; flex-wrap: wrap; gap: 6px; padding-bottom: 4px;
+  }
+  @media (max-width: 640px) {
+    .chips-scroll { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -ms-overflow-style: none; }
+    .chips-scroll::-webkit-scrollbar { display: none; }
+  }
+    .quick-chip {
+      flex-shrink: 0; white-space: nowrap;
+      padding: 6px 10px; border-radius: 999px;
+      background: var(--surface-soft); border: 1px solid var(--border);
+      font-size: 12px; font-weight: 500; color: var(--ink);
+      transition: all 0.15s ease;
+    }
+    .quick-chip:hover { background: var(--primary-soft); border-color: var(--primary); color: var(--primary); }
+
+    /* Water Strip */
+    .water-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+    .water-btns { display: flex; gap: 5px; }
+    .water-btn {
+      padding: 4px 8px; border-radius: 8px; font-size: 11.5px; font-weight: 600;
+      background: var(--primary-soft); color: var(--primary);
+    }
+
+    /* Full Nutrient Progress List */
+    .nutrient-list { display: flex; flex-direction: column; gap: 8px; }
+    .nutrient-item-head { display: flex; justify-content: space-between; font-size: 11.5px; margin-bottom: 3px; }
+    .nutrient-track { height: 6px; background: var(--surface-soft); border-radius: 99px; overflow: hidden; }
+    .nutrient-fill { height: 100%; border-radius: 99px; transition: width 0.35s ease; }
+
+    /* Meal Timeline */
+    .meal-group { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; overflow: hidden; box-shadow: var(--shadow); }
+    .meal-group-head {
+      padding: 8px 12px; background: var(--surface-soft); border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; font-size: 12.5px; font-weight: 700;
+    }
+    .meal-row { padding: 10px 12px; display: flex; gap: 10px; align-items: flex-start; border-bottom: 1px solid var(--border); }
+    .meal-row:last-child { border-bottom: none; }
+    .meal-thumb { width: 52px; height: 52px; border-radius: 10px; object-fit: cover; border: 1px solid var(--border); flex-shrink: 0; }
+    .meal-body { flex: 1; min-width: 0; }
+    .meal-name { font-size: 12.5px; font-weight: 600; color: var(--ink); word-break: break-word; }
+    .meal-tags { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 5px; }
+    .tag {
+      font-size: 10.5px; padding: 2px 6px; border-radius: 6px;
+      background: var(--surface-soft); color: var(--ink); font-weight: 500;
+    }
+    .meal-actions { display: flex; gap: 10px; margin-top: 6px; font-size: 11px; }
+    .link-btn { color: var(--primary); font-weight: 600; }
+    .link-btn.danger { color: var(--danger); }
+
+/* ==================== DESKTOP READABILITY BOOST (>= 901px) ==================== */
+    @media (min-width: 901px) {
+      html, body { font-size: 15.5px; }
+      .main-container { max-width: 1200px; grid-template-columns: 420px 1fr; }
+      .brand-title { font-size: 16.5px; }
+      .card-title { font-size: 15px; }
+      .macro-pill-head { font-size: 12px; }
+      .macro-pill-val { font-size: 14.5px; }
+      .meal-name { font-size: 14px; }
+      .tag { font-size: 11.5px; }
+      .btn-primary { font-size: 14.5px; }
+      .btn-secondary { font-size: 13.5px; }
+    }    
+/* ==================== STRICT MOBILE-FIRST COMPACT RWD (<= 640px) ==================== */
+    @media (max-width: 900px) {
+      .main-container { grid-template-columns: 1fr; padding: 10px; gap: 10px; }
+      .sidebar { position: static; }
+    }
+    @media (max-width: 640px) {
+      html, body { font-size: 13.5px; }
+      .header-inner { padding: 8px 10px; gap: 6px; }
+      .brand-logo { width: 28px; height: 28px; border-radius: 8px; }
+      .brand-title { font-size: 14px; }
+      .brand-sub { display: none; }
+.sidebar, .main-col, .card, .hero-top { min-width: 0; max-width: 100%; }
+      .header-inner { overflow: hidden; }
+      .theme-dots { padding: 3px 5px; gap: 4px; }
+      .theme-dot { width: 12px; height: 12px; }
+      .icon-btn { height: 28px; padding: 0 7px; font-size: 11px; }
+      .icon-btn .hide-mobile { display: none; }
+      .card { padding: 10px 12px; border-radius: 12px; }
+      .card-title-row { margin-bottom: 7px; }
+      .card-title { font-size: 12.5px; }
+      .hero-top { grid-template-columns: 98px 1fr; gap: 8px; }
+      .ring-wrap, .ring-wrap svg { width: 98px; height: 98px; }
+      .ring-val { font-size: 18px; }
+      .macro-grid { gap: 5px; }
+      .macro-pill { padding: 5px 7px; border-radius: 8px; }
+      .macro-pill-head { font-size: 10px; }
+      .macro-pill-val { font-size: 12px; }
+      .btn-primary { padding: 9px 12px; font-size: 13px; }
+      .btn-secondary { padding: 9px 10px; font-size: 12px; }
+      .meal-row { padding: 9px 10px; }
+      .meal-thumb { width: 46px; height: 46px; }
+      .modal-panel { width: 100% !important; border-radius: 16px 16px 0 0 !important; max-height: 85vh !important; }
+      .modal-backdrop { align-items: flex-end !important; padding: 0 !important; }
+    }
+
+    /* ==================== MODALS ==================== */
+    .modal-backdrop {
+      position: fixed; inset: 0; z-index: 60;
+      background: rgba(15, 23, 42, 0.52); backdrop-filter: blur(3px);
+      display: none; align-items: center; justify-content: center; padding: 16px;
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal-panel {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: 16px; width: 100%; max-width: 680px;
+      max-height: 85vh; display: flex; flex-direction: column; overflow: hidden;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.25);
+      animation: modalIn 0.18s ease-out;
+    }
+    .modal-panel.wide { max-width: 920px; }
+    .modal-panel.narrow { max-width: 420px; }
+    @keyframes modalIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    .modal-header {
+      padding: 12px 16px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; flex-shrink: 0;
+    }
+    .modal-title { font-size: 14.5px; font-weight: 700; }
+    .modal-close {
+      width: 28px; height: 28px; border-radius: 8px; background: var(--surface-soft);
+      display: flex; align-items: center; justify-content: center; color: var(--muted); font-size: 14px;
+    }
+    .modal-body { padding: 14px 16px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 12px; }
+    .modal-footer {
+      padding: 10px 16px; border-top: 1px solid var(--border); background: var(--surface);
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-shrink: 0;
+    }
+
+    /* Tables in Review Modal */
+    .table-scroll { overflow-x: auto; border: 1px solid var(--border); border-radius: 10px; }
+    .edit-table { width: 100%; border-collapse: collapse; min-width: 720px; font-size: 11.5px; }
+    .edit-table th { background: var(--surface-soft); color: var(--muted); font-weight: 600; padding: 6px; text-align: left; border-bottom: 1px solid var(--border); }
+    .edit-table td { padding: 5px; border-bottom: 1px solid var(--border); }
+    .edit-table input { width: 100%; padding: 4px 6px; font-size: 11.5px; border-radius: 6px; }
+    .scale-btn {
+      padding: 2px 5px; border-radius: 5px; font-size: 10px; font-weight: 600;
+      background: var(--surface-soft); border: 1px solid var(--border); margin-right: 2px;
+    }
+    .scale-btn:hover { background: var(--primary-soft); color: var(--primary); }
+
+    .totals-strip {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+      background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 8px;
+    }
+    @media (min-width: 640px) { .totals-strip { grid-template-columns: repeat(8, 1fr); } }
+    .total-box { text-align: center; }
+    .total-box-label { font-size: 10px; color: var(--muted); }
+    .total-box-val { font-size: 12px; font-weight: 700; color: var(--ink); }
+
+    /* Form Controls */
+    .form-grid-2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
+    .form-grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+    .field label { display: block; font-size: 11.5px; font-weight: 600; color: var(--muted); margin-bottom: 4px; }
+    .field input, .field select, .field textarea { width: 100%; padding: 7px 9px; font-size: 12.5px; }
+
+    .seg-tabs { display: flex; background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 3px; gap: 3px; }
+    .seg-tab { flex: 1; padding: 6px 8px; border-radius: 7px; font-size: 12px; font-weight: 600; color: var(--muted); text-align: center; }
+    .seg-tab.active { background: var(--surface); color: var(--primary); box-shadow: 0 1px 3px rgba(0,0,0,0.08); }
+
+    /* Toast */
+    #toast-wrap {
+      position: fixed; top: 14px; left: 50%; transform: translateX(-50%);
+      z-index: 120; display: flex; flex-direction: column; gap: 6px; pointer-events: none; width: 90%; max-width: 340px;
+    }
+    .toast {
+      background: var(--ink); color: var(--surface);
+      padding: 8px 14px; border-radius: 10px; font-size: 12px; font-weight: 600;
+      text-align: center; box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+    }
+    .toast.warn { background: #D97706; color: #FFF; }
+    .toast.error { background: #DC2626; color: #FFF; }
+
+    /* AI Report Sections */
+    .ai-section {
+      background: var(--surface-soft); border: 1px solid var(--border);
+      border-radius: 12px; padding: 12px; margin-bottom: 10px;
+    }
+    .ai-section h4 { font-size: 13px; font-weight: 700; color: var(--primary); margin-bottom: 6px; }
+    .ai-section p, .ai-section li { font-size: 12.5px; line-height: 1.6; color: var(--ink); }
+    .ai-section ul { padding-left: 18px; }
+
+    /* Print / A4 PDF Report */
+    .report-table { width: 100%; border-collapse: collapse; font-size: 11.5px; }
+    .report-table th, .report-table td { border: 1px solid var(--border); padding: 6px 8px; text-align: left; }
+    .report-table th { background: var(--surface-soft); font-weight: 600; }
+    .report-charts-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
+    @media (max-width: 640px) { .report-charts-grid { grid-template-columns: 1fr; } }
+    .report-kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+    @media (max-width: 640px) { .report-kpi-grid { grid-template-columns: repeat(2, 1fr); } }
+    .report-kpi { background: var(--surface-soft); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; }
+    .report-kpi-label { font-size: 10.5px; color: var(--muted); }
+    .report-kpi-val { font-size: 15px; font-weight: 700; color: var(--ink); margin-top: 2px; }
+
+    @media print {
+      @page { size: A4 portrait; margin: 12mm; }
+      body { background: #FFFFFF !important; color: #0F172A !important; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+      .no-print { display: none !important; }
+      #report-modal { position: static !important; display: block !important; background: none !important; padding: 0 !important; }
+      #report-modal .modal-panel { max-width: 100% !important; max-height: none !important; border: none !important; box-shadow: none !important; }
+      #report-modal .modal-body { overflow: visible !important; padding: 0 !important; }
+    }
+  </style>
+</head>
+<body>
+  <div id="toast-wrap" class="no-print"></div>
+
+  <!-- ==================== HEADER ==================== -->
+  <header class="app-header no-print">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-logo">
+          <svg width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 3v2m0 14v2m9-9h-2M5 12H3m15.364 6.364l-1.414-1.414M7.05 7.05L5.636 5.636m12.728 0l-1.414 1.414M7.05 16.95l-1.414 1.414M12 8a4 4 0 100 8 4 4 0 000-8z"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">食光誌 <span style="color:var(--primary);font-weight:600;font-size:12px;">NutriLens</span></div>
+          <div class="brand-sub" id="header-user-status">展示帳號：demo</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- 4 Instant Theme Dots -->
+        <div class="theme-dots" title="切換顏色主題">
+          <button class="theme-dot" data-theme-btn="glacier" onclick="setTheme('glacier')" style="background:#0284C7" title="冰川藍"></button>
+          <button class="theme-dot" data-theme-btn="mint" onclick="setTheme('mint')" style="background:#0F766E" title="森林薄荷"></button>
+          <button class="theme-dot" data-theme-btn="cocoa" onclick="setTheme('cocoa')" style="background:#7C4A32" title="燕麥可可"></button>
+          <button class="theme-dot" data-theme-btn="obsidian" onclick="setTheme('obsidian')" style="background:#1E293B" title="夜幕暗黑"></button>
+        </div>
+
+        <button class="icon-btn primary-soft" onclick="openCoachModal()" title="AI 飲食建議">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>
+          <span>AI建議</span>
+        </button>
+<button class="icon-btn" onclick="setReportPeriod('weekly'); openModal('report-modal');" title="直接檢視週／月統計報表">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 19v-6a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2a2 2 0 002-2zm0 0V9a2 2 0 012-2h2a2 2 0 012 2v10m-6 0a2 2 0 002 2h2a2 2 0 002-2m0 0V5a2 2 0 012-2h2a2 2 0 012 2v14a2 2 0 01-2 2h-2a2 2 0 01-2-2z"/></svg>
+          <span class="hide-mobile">週/月報表</span>
+        </button>
+        <button class="icon-btn" onclick="openReportModal()" title="匯出 A4 PDF 報表">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"/></svg>
+          <span class="hide-mobile">PDF</span>
+        </button>
+        <button class="icon-btn" onclick="openSettingsModal()" title="設定與 API">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><circle cx="12" cy="12" r="3"/></svg>
+        </button>
+        <button class="icon-btn" onclick="openAuthModal()" title="切換帳號">
+          <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg>
+          <span class="hide-mobile" id="header-auth-label">帳號</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== MAIN DASHBOARD ==================== -->
+  <main class="main-container no-print">
+    <!-- LEFT STICKY SIDEBAR (First Screen Priority on Mobile) -->
+    <aside class="sidebar">
+      <!-- Date Switcher -->
+      <div class="date-bar">
+        <div class="date-controls">
+          <button class="date-nav-btn" onclick="changeDate(-1)" title="前一天">‹</button>
+          <input type="date" id="current-date-input" class="date-input tabular-nums" onchange="onDateChange(this.value)" />
+          <button class="date-nav-btn" onclick="changeDate(1)" title="後一天">›</button>
+        </div>
+        <div style="display:flex;align-items:center;gap:6px;">
+          <span id="ai-mode-badge" style="font-size:10px;padding:2px 6px;border-radius:6px;background:var(--warn-soft);color:var(--warn);font-weight:600;">展示模式</span>
+          <button class="today-pill" onclick="goToday()">今天</button>
+        </div>
+      </div>
+
+      <!-- Compact Hero Summary Card (Above the Fold on Mobile) -->
+      <section class="card">
+        <div class="hero-top">
+          <div class="ring-wrap">
+            <svg viewBox="0 0 120 120">
+              <circle cx="60" cy="60" r="50" fill="none" stroke="var(--surface-soft)" stroke-width="11" />
+              <circle id="hero-ring-arc" cx="60" cy="60" r="50" fill="none" stroke="var(--primary)" stroke-width="11"
+                stroke-linecap="round" stroke-dasharray="314.16" stroke-dashoffset="314.16" style="transition:stroke-dashoffset .4s ease" />
+            </svg>
+            <div class="ring-center">
+              <div class="ring-label">今日熱量</div>
+              <div class="ring-val tabular-nums" id="hero-kcal">0</div>
+              <div class="ring-goal tabular-nums" id="hero-kcal-goal">/ 2000</div>
+            </div>
+          </div>
+
+          <div class="macro-grid">
+            <div class="macro-pill">
+              <div class="macro-pill-head"><span>蛋白質</span><span id="pct-p" class="tabular-nums">0%</span></div>
+              <div class="macro-pill-val tabular-nums"><b id="val-protein">0</b> <span>/ <span id="goal-protein-lbl">120</span>g</span></div>
+              <div class="mini-bar"><div class="mini-bar-fill" id="bar-protein" style="background:var(--protein);width:0%"></div></div>
+            </div>
+            <div class="macro-pill">
+              <div class="macro-pill-head"><span>碳水</span><span id="pct-c" class="tabular-nums">0%</span></div>
+              <div class="macro-pill-val tabular-nums"><b id="val-carbs">0</b> <span>/ <span id="goal-carbs-lbl">220</span>g</span></div>
+              <div class="mini-bar"><div class="mini-bar-fill" id="bar-carbs" style="background:var(--carbs);width:0%"></div></div>
+            </div>
+            <div class="macro-pill">
+              <div class="macro-pill-head"><span>脂肪</span><span id="pct-f" class="tabular-nums">0%</span></div>
+              <div class="macro-pill-val tabular-nums"><b id="val-fat">0</b> <span>/ <span id="goal-fat-lbl">65</span>g</span></div>
+              <div class="mini-bar"><div class="mini-bar-fill" id="bar-fat" style="background:var(--fat);width:0%"></div></div>
+            </div>
+            <div class="macro-pill">
+              <div class="macro-pill-head"><span>膳食纖維</span><span id="lbl-fiber-pct" class="tabular-nums">0%</span></div>
+              <div class="macro-pill-val tabular-nums"><b id="val-fiber">0</b> <span>/ <span id="goal-fiber-lbl">28</span>g</span></div>
+              <div class="mini-bar"><div class="mini-bar-fill" id="bar-fiber" style="background:var(--fiber);width:0%"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Water Quick Row -->
+        <div class="water-row" style="margin-top:10px;padding-top:9px;border-top:1px solid var(--border);">
+          <div style="font-size:12px;font-weight:600;" class="tabular-nums">
+            <span style="color:var(--water);">●</span> 飲水 <span id="water-val">0</span> / <span id="water-goal-lbl">2000</span> ml
+          </div>
+          <div class="water-btns">
+            <button class="water-btn" onclick="addWater(250)">+250ml</button>
+            <button class="water-btn" onclick="addWater(500)">+500ml</button>
+            <button class="water-btn" style="background:var(--surface-soft);color:var(--muted);" onclick="addWater(-250)">-250</button>
+          </div>
+        </div>
+
+        <!-- Primary Action CTA -->
+        <div class="cta-row" style="margin-top:10px;">
+          <button class="btn-primary" onclick="openCaptureModal('meal')">
+            <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M3 9a2 2 0 012-2h.93a2 2 0 001.664-.89l.812-1.22A2 2 0 0110.07 4h3.86a2 2 0 011.664.89l.812 1.22A2 2 0 0018.07 7H19a2 2 0 012 2v9a2 2 0 01-2 2H5a2 2 0 01-2-2V9z"/>
+              <circle cx="12" cy="13" r="3"/>
+            </svg>
+            拍照辨識 / 新增餐點
+          </button>
+          <button class="btn-secondary" onclick="openManualEntry()">手動填表</button>
+        </div>
+
+        <!-- Horizontal Scrollable Quick-Add Favorites -->
+        <div style="margin-top:10px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+            <span style="font-size:11px;font-weight:700;color:var(--muted);">常吃清單一鍵帶入</span>
+            <button class="link-btn" style="font-size:11px;" onclick="openPresetsModal()">管理</button>
+          </div>
+          <div class="chips-scroll" id="quick-presets-strip"></div>
+        </div>
+      </section>
+
+      <!-- SVG Donut Chart + Secondary Nutrients Card -->
+      <section class="card">
+        <div class="card-title-row">
+          <h2 class="card-title">三大營養素佔比 & 微量上限</h2>
+          <span id="kcal-remain-label" style="font-size:11.5px;font-weight:600;color:var(--primary);" class="tabular-nums"></span>
+        </div>
+        <div style="display:grid;grid-template-columns:110px 1fr;gap:12px;align-items:center;">
+          <div id="dashboard-donut-wrap" style="display:flex;align-items:center;justify-content:center;"></div>
+          <div class="nutrient-list" id="secondary-nutrient-bars"></div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- RIGHT MAIN COLUMN: MEAL TIMELINE -->
+    <section class="main-col">
+      <div style="display:flex;align-items:center;justify-content:space-between;">
+        <h2 style="font-size:14px;font-weight:700;">當日餐點紀錄</h2>
+        <div style="display:flex;gap:8px;">
+          <button class="link-btn" style="font-size:12px;" onclick="openCaptureModal('label')">拍營養標示</button>
+          <button class="link-btn" style="font-size:12px;" onclick="openCoachModal()">產生 AI 飲食建議 →</button>
+        </div>
+      </div>
+      <div id="meals-timeline" style="display:flex;flex-direction:column;gap:10px;"></div>
+    </section>
+  </main>
+
+  <!-- ==================== MODAL 1: PHOTO CAPTURE ==================== -->
+  <div id="capture-modal" class="modal-backdrop no-print">
+    <div class="modal-panel narrow">
+      <div class="modal-header">
+        <div class="modal-title">AI 拍照辨識</div>
+        <button class="modal-close" onclick="closeModal('capture-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="seg-tabs">
+          <button class="seg-tab active" id="cap-mode-meal" onclick="setCaptureMode('meal')">拍餐點估算</button>
+          <button class="seg-tab" id="cap-mode-label" onclick="setCaptureMode('label')">拍包裝營養標示</button>
+        </div>
+
+        <label style="cursor:pointer;display:block;">
+          <input type="file" id="cap-file-camera" accept="image/*" capture="environment" style="display:none" onchange="onPhotoFile(event)" />
+          <div id="cap-dropzone" style="border:2px dashed var(--border);border-radius:12px;padding:18px;text-align:center;background:var(--surface-soft);">
+            <img id="cap-preview" style="display:none;max-height:170px;margin:0 auto 6px;border-radius:10px;object-fit:cover;" alt="預覽" />
+            <div id="cap-placeholder">
+              <div style="font-size:26px;margin-bottom:4px;">📷</div>
+              <div style="font-size:13px;font-weight:700;">點擊拍照或上傳餐點照片</div>
+              <div style="font-size:11px;color:var(--muted);margin-top:2px;">辨識後會進入「確認成分表」，不會直接寫入</div>
+            </div>
+          </div>
+        </label>
+
+        <label style="text-align:center;cursor:pointer;display:block;">
+          <input type="file" accept="image/*" style="display:none" onchange="onPhotoFile(event)" />
+          <span class="link-btn" style="font-size:12px;">改從相簿挑選照片</span>
+        </label>
+
+        <div class="field">
+          <label>補充說明（選填，提升估算準確度）</label>
+          <input type="text" id="cap-hint" placeholder="例：白飯只吃一半、飲料無糖、湯沒喝" />
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('capture-modal')">取消</button>
+        <button class="btn-primary" id="cap-analyze-btn" onclick="runPhotoAnalysis()">開始辨識成分</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 2: TWO-STEP CONFIRM & EDIT TABLE ==================== -->
+  <div id="review-modal" class="modal-backdrop no-print">
+    <div class="modal-panel wide">
+      <div class="modal-header">
+        <div class="modal-title" id="review-title">確認與編輯成分表</div>
+        <button class="modal-close" onclick="closeModal('review-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="review-ai-banner" style="display:none;gap:10px;padding:9px 11px;border-radius:10px;background:var(--primary-soft);border:1px solid var(--border);align-items:flex-start;">
+          <img id="review-thumb" style="display:none;width:54px;height:54px;border-radius:8px;object-fit:cover;flex-shrink:0;" alt="餐點" />
+          <div style="font-size:11.5px;line-height:1.5;color:var(--ink);">
+            <strong style="color:var(--primary);">AI 提醒：</strong><span id="review-ai-note"></span>
+          </div>
+        </div>
+
+        <div class="form-grid-3">
+          <div class="field">
+            <label>餐別（可點選或自訂）</label>
+            <input type="text" id="rev-meal-type" list="meal-type-list" placeholder="早餐 / 午餐 / 晚餐 / 點心 / 消夜" />
+            <datalist id="meal-type-list">
+              <option value="早餐"></option><option value="午餐"></option><option value="晚餐"></option>
+              <option value="點心"></option><option value="消夜"></option>
+            </datalist>
+          </div>
+          <div class="field"><label>日期</label><input type="date" id="rev-date" class="tabular-nums" /></div>
+          <div class="field"><label>時間</label><input type="time" id="rev-time" class="tabular-nums" /></div>
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;">
+          <span style="font-size:12px;font-weight:700;">成分明細（改動任意數值會即時重算總計）</span>
+          <button class="btn-secondary" style="padding:4px 9px;font-size:11.5px;" onclick="addReviewRow()">+ 新增品項</button>
+        </div>
+
+        <div class="table-scroll">
+          <table class="edit-table">
+            <thead>
+              <tr>
+                <th style="width:150px;">品項名稱</th>
+                <th style="width:66px;">克數(g)</th>
+                <th style="width:110px;">倍率調整</th>
+                <th style="width:62px;">熱量</th>
+                <th style="width:58px;">蛋白(g)</th>
+                <th style="width:58px;">碳水(g)</th>
+                <th style="width:58px;">脂肪(g)</th>
+                <th style="width:54px;">纖維</th>
+                <th style="width:54px;">糖(g)</th>
+                <th style="width:62px;">鈉(mg)</th>
+                <th style="width:54px;">飽和脂</th>
+                <th style="width:32px;"></th>
+              </tr>
+            </thead>
+            <tbody id="rev-tbody"></tbody>
+          </table>
+        </div>
+
+        <div class="totals-strip tabular-nums" id="rev-totals"></div>
+        <label style="display:inline-flex;align-items:center;gap:6px;font-size:12px;cursor:pointer;">
+          <input type="checkbox" id="rev-save-preset" style="width:15px;height:15px;" />
+          <span>同時將此餐加入「常吃清單」方便下次一鍵帶入</span>
+        </label>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('review-modal')">取消</button>
+        <button class="btn-primary" onclick="confirmSaveMeal()">確認並記錄此餐</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 3: AI 飲食建議 (COACH) ==================== -->
+  <div id="coach-modal" class="modal-backdrop no-print">
+    <div class="modal-panel wide">
+      <div class="modal-header">
+        <div class="modal-title">AI 飲食建議（個人化營養分析）</div>
+        <button class="modal-close" onclick="closeModal('coach-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;">
+          <div class="seg-tabs" style="min-width:240px;">
+            <button class="seg-tab active" id="coach-tab-daily" onclick="setCoachPeriod('daily')">當日</button>
+            <button class="seg-tab" id="coach-tab-weekly" onclick="setCoachPeriod('weekly')">每週(7日)</button>
+            <button class="seg-tab" id="coach-tab-monthly" onclick="setCoachPeriod('monthly')">每月(30日)</button>
+          </div>
+          <button class="btn-primary" id="coach-gen-btn" onclick="generateCoachAdvice()">產生深度建議報告</button>
+        </div>
+
+        <div id="coach-summary-strip" class="report-kpi-grid tabular-nums"></div>
+        <div id="coach-output"></div>
+      </div>
+      <div class="modal-footer">
+        <span style="font-size:11px;color:var(--muted);" id="coach-model-label">使用模型：gemini-2.5-flash</span>
+        <button class="btn-secondary" onclick="closeModal('coach-modal')">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 4: EXPORT A4 PDF REPORT ==================== -->
+  <div id="report-modal" class="modal-backdrop">
+    <div class="modal-panel wide">
+      <div class="modal-header no-print">
+        <div class="modal-title">匯出 A4 PDF 營養報表</div>
+        <button class="modal-close" onclick="closeModal('report-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="no-print" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;">
+          <div class="seg-tabs" style="min-width:240px;">
+            <button class="seg-tab active" id="rep-tab-daily" onclick="setReportPeriod('daily')">當日</button>
+            <button class="seg-tab" id="rep-tab-weekly" onclick="setReportPeriod('weekly')">每週(7日)</button>
+            <button class="seg-tab" id="rep-tab-monthly" onclick="setReportPeriod('monthly')">每月(30日)</button>
+          </div>
+          <button class="btn-primary" onclick="window.print()">列印 / 另存 PDF</button>
+        </div>
+
+        <div id="report-printable" style="display:flex;flex-direction:column;gap:12px;">
+          <div style="border-bottom:2px solid var(--primary);padding-bottom:8px;display:flex;justify-content:space-between;align-items:flex-end;">
+            <div>
+              <h2 style="font-size:18px;font-weight:700;">食光誌 NutriLens｜飲食與營養報表</h2>
+              <p id="rep-subtitle" style="font-size:12px;color:var(--muted);margin-top:2px;"></p>
+            </div>
+            <div style="text-align:right;font-size:11px;color:var(--muted);" class="tabular-nums">
+              <div id="rep-user"></div>
+              <div id="rep-date-gen"></div>
+            </div>
+          </div>
+
+          <div class="report-kpi-grid tabular-nums" id="rep-kpis"></div>
+
+          <div class="report-charts-grid">
+            <div class="card" style="box-shadow:none;">
+              <div class="card-title" style="margin-bottom:6px;">三大營養素熱量佔比（圓餅圖）</div>
+              <div id="rep-pie-svg" style="display:flex;justify-content:center;align-items:center;"></div>
+            </div>
+            <div class="card" style="box-shadow:none;">
+              <div class="card-title" style="margin-bottom:6px;">每日熱量趨勢圖（長條圖）</div>
+              <div id="rep-bar-svg"></div>
+            </div>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <h3 style="font-size:12.5px;font-weight:700;margin-bottom:6px;" id="rep-avg-title">營養素與目標對照表</h3>
+            <table class="report-table tabular-nums" id="rep-nutrient-table"></table>
+          </div>
+
+          <div style="overflow-x:auto;">
+            <h3 style="font-size:12.5px;font-weight:700;margin-bottom:6px;">期間餐點明細</h3>
+            <table class="report-table tabular-nums" id="rep-meals-table"></table>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer no-print">
+        <button class="btn-secondary" onclick="closeModal('report-modal')">關閉</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 5: PRESETS MANAGER ==================== -->
+  <div id="presets-modal" class="modal-backdrop no-print">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title">管理常吃清單</div>
+        <button class="modal-close" onclick="closeModal('presets-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <div id="presets-manager-list" style="display:flex;flex-direction:column;gap:8px;"></div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('presets-modal');openManualEntry();showToast('編輯完成後勾選「同時加入常吃清單」即可新增');">+ 新增常吃項目</button>
+        <button class="btn-primary" onclick="closeModal('presets-modal')">完成</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 6: SETTINGS (THEME, API, PROXY, MODEL, CUSTOM PROMPT, GOALS) ==================== -->
+  <div id="settings-modal" class="modal-backdrop no-print">
+    <div class="modal-panel">
+      <div class="modal-header">
+        <div class="modal-title">系統設定、API 與個人飲食先驗</div>
+        <button class="modal-close" onclick="closeModal('settings-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <!-- Theme Picker -->
+        <div>
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;">顏色主題切換</div>
+          <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:8px;">
+            <button class="btn-secondary" onclick="setTheme('glacier')" style="justify-content:flex-start;"><span style="width:12px;height:12px;border-radius:50%;background:#0284C7;display:inline-block;"></span> 冰川藍（預設）</button>
+            <button class="btn-secondary" onclick="setTheme('mint')" style="justify-content:flex-start;"><span style="width:12px;height:12px;border-radius:50%;background:#0F766E;display:inline-block;"></span> 森林薄荷</button>
+            <button class="btn-secondary" onclick="setTheme('cocoa')" style="justify-content:flex-start;"><span style="width:12px;height:12px;border-radius:50%;background:#7C4A32;display:inline-block;"></span> 燕麥可可</button>
+            <button class="btn-secondary" onclick="setTheme('obsidian')" style="justify-content:flex-start;"><span style="width:12px;height:12px;border-radius:50%;background:#0F172A;border:1px solid #94A3B8;display:inline-block;"></span> 夜幕暗黑</button>
+          </div>
+        </div>
+
+        <!-- Shared API & Proxy -->
+        <div style="border-top:1px solid var(--border);padding-top:10px;display:flex;flex-direction:column;gap:8px;">
+          <div style="font-size:12px;font-weight:700;">Gemini API 與模型設定</div>
+          <div class="field">
+            <label>Google Gemini API Key（僅存於本機）</label>
+            <input type="password" id="set-api-key" placeholder="AIzaSy...（未填則使用智慧展示模式）" />
+          </div>
+          <div class="field">
+            <label>Cloudflare Worker Proxy 網址（選填，分享給親友免發 Key）</label>
+            <input type="url" id="set-proxy-url" placeholder="https://your-worker.yourname.workers.dev" />
+          </div>
+          <div class="field">
+            <label>AI 模型選擇</label>
+            <select id="set-model">
+              <option value="gemini-2.5-flash">gemini-2.5-flash（預設：拍照最快最省）</option>
+              <option value="gemini-3.1-flash-lite-preview">gemini-3.1-flash-lite-preview（輕量快速）</option>
+              <option value="gemini-2.5-pro">gemini-2.5-pro（深度分析推薦）</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Personal Prior Knowledge -->
+        <div style="border-top:1px solid var(--border);padding-top:10px;">
+          <div class="field">
+            <label>個人飲食先驗知識（Custom Prompt，自動注入 AI 拍照辨識與飲食建議）</label>
+            <textarea id="set-custom-prompt" rows="3" placeholder="例：預設台灣外食標準、白飯預設半碗約100g、飲料未註明皆無糖、希望每餐蛋白質達30g..."></textarea>
+          </div>
+        </div>
+
+        <!-- Daily Goals -->
+        <div style="border-top:1px solid var(--border);padding-top:10px;">
+          <div style="font-size:12px;font-weight:700;margin-bottom:6px;">每日營養素目標</div>
+          <div class="form-grid-3 tabular-nums">
+            <div class="field"><label>熱量 (kcal)</label><input type="number" id="set-g-kcal" /></div>
+            <div class="field"><label>蛋白 (g)</label><input type="number" id="set-g-protein" /></div>
+            <div class="field"><label>碳水 (g)</label><input type="number" id="set-g-carbs" /></div>
+            <div class="field"><label>脂肪 (g)</label><input type="number" id="set-g-fat" /></div>
+            <div class="field"><label>纖維 (g)</label><input type="number" id="set-g-fiber" /></div>
+            <div class="field"><label>糖上限 (g)</label><input type="number" id="set-g-sugar" /></div>
+            <div class="field"><label>鈉上限 (mg)</label><input type="number" id="set-g-sodium" /></div>
+            <div class="field"><label>飽和脂 (g)</label><input type="number" id="set-g-satFat" /></div>
+            <div class="field"><label>飲水 (ml)</label><input type="number" id="set-g-water" /></div>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="closeModal('settings-modal')">取消</button>
+        <button class="btn-primary" onclick="saveSettings()">儲存設定</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL 7: MULTI-USER AUTH (ID + PASSWORD) ==================== -->
+  <div id="auth-modal" class="modal-backdrop no-print">
+    <div class="modal-panel narrow">
+      <div class="modal-header">
+        <div class="modal-title">帳號管理（資料獨立區分）</div>
+        <button class="modal-close" onclick="closeModal('auth-modal')">✕</button>
+      </div>
+      <div class="modal-body">
+        <p style="font-size:12px;color:var(--muted);">註冊簡易帳號與密碼，即可與伴侶、朋友完全區分飲食紀錄、常吃清單與個人先驗設定（支援 Firebase 雲端跨裝置同步）。</p>
+        <div style="background:var(--surface-soft);padding:8px 10px;border-radius:10px;font-size:12px;">
+          目前登入：<strong id="auth-active-user" style="color:var(--primary);">demo</strong>
+        </div>
+        <div class="field"><label>帳號 ID</label><input type="text" id="auth-id" placeholder="例：tommy、ching" /></div>
+        <div class="field"><label>密碼</label><input type="password" id="auth-pw" placeholder="至少 6 碼" /></div>
+        <div style="display:flex;gap:8px;">
+          <button class="btn-primary" style="flex:1;" onclick="authAction('login')">登入</button>
+          <button class="btn-secondary" style="flex:1;" onclick="authAction('register')">註冊新帳號</button>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button class="btn-secondary" onclick="switchToDemo()">切回 demo 展示帳號</button>
+        <button class="btn-secondary" onclick="closeModal('auth-modal')">關閉</button>
+      </div>
+    </div>
+  </div>
+
+<!-- Firebase SDK (Compat 版本，免打包直接相容單一 HTML) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+  <script>
+    // 請將下方內容替換為你 Firebase 控制台的 firebaseConfig
+    const FIREBASE_CONFIG = {
+  apiKey: "AIzaSyAycVbFht7jGKQxhEb7SMgh5G2xcqfE628",
+  authDomain: "nutrilens-tw.firebaseapp.com",
+  projectId: "nutrilens-tw",
+  storageBucket: "nutrilens-tw.firebasestorage.app",
+  messagingSenderId: "100276003723",
+  appId: "1:100276003723:web:2f5996dc66aa532dbf858e"
+};
+    const isFirebaseReady = FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes("你的_");
+    let fbAuth = null, fbDb = null;
+    if (isFirebaseReady && window.firebase) {
+      firebase.initializeApp(FIREBASE_CONFIG);
+      fbAuth = firebase.auth();
+      fbDb = firebase.firestore();
+    }
+    // 把簡易帳號 ID 轉成 Firebase 支援的虛擬信箱格式
+    function idToEmail(id) {
+      return id.includes('@') ? id : `${encodeURIComponent(id.toLowerCase())}@nutrilens.local`;
+    }
+  </script>  
+<script>
+    // ==================== CONSTANTS & DEFAULTS ====================
+    const APP_PREFIX = 'nutrilens_v2_';
+    const GLOBAL_CFG_KEY = APP_PREFIX + 'global_cfg';
+    const USERS_KEY = APP_PREFIX + 'users';
+
+    const DEFAULT_GOALS = { kcal: 2000, protein: 120, carbs: 220, fat: 65, fiber: 28, sugar: 50, sodium: 2300, satFat: 20, water: 2000 };
+    const DEFAULT_PRESETS = [
+      { id: 'pr_egg', name: '茶葉蛋2顆', mealType: '早餐', items: [{ name: '茶葉蛋', weight: 110, kcal: 150, protein: 13.4, carbs: 1.2, fat: 10.2, fiber: 0, sugar: 0.4, sodium: 420, satFat: 3.1 }] },
+      { id: 'pr_soy', name: '無糖高蛋白豆漿', mealType: '早餐', items: [{ name: '無糖高蛋白豆漿(400ml)', weight: 400, kcal: 196, protein: 22.8, carbs: 10.4, fat: 6.8, fiber: 2.0, sugar: 1.6, sodium: 180, satFat: 1.0 }] },
+      { id: 'pr_yog', name: '無糖優格', mealType: '點心', items: [{ name: '原味無糖優格', weight: 150, kcal: 110, protein: 10.5, carbs: 6.0, fat: 4.5, fiber: 0, sugar: 4.2, sodium: 75, satFat: 2.8 }] },
+      { id: 'pr_rice', name: '半碗白飯', mealType: '午餐', items: [{ name: '白飯(半碗)', weight: 100, kcal: 143, protein: 2.7, carbs: 31.3, fat: 0.3, fiber: 0.4, sugar: 0.1, sodium: 3, satFat: 0.1 }] },
+      { id: 'pr_cof', name: '無糖冰美式', mealType: '早餐', items: [{ name: '無糖冰美式(中杯)', weight: 360, kcal: 10, protein: 0.3, carbs: 1.8, fat: 0, fiber: 0, sugar: 0, sodium: 15, satFat: 0 }] },
+      { id: 'pr_bun', name: '水煎包(高麗菜)', mealType: '點心', items: [{ name: '高麗菜水煎包', weight: 110, kcal: 235, protein: 6.8, carbs: 30.5, fat: 9.6, fiber: 2.1, sugar: 2.5, sodium: 390, satFat: 2.4 }] },
+    ];
+
+    const MEAL_ORDER = ['早餐', '午餐', '晚餐', '點心', '消夜'];
+
+    function todayStr(offset = 0) {
+      const d = new Date();
+      d.setDate(d.getDate() + offset);
+      return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+    }
+
+    // ==================== STATE ====================
+    const DEFAULT_PROXY_URL = 'https://nutrilens-gemini-proxy.decembertree1.workers.dev';
+let globalCfg = { theme: 'glacier', apiKey: '', proxyUrl: DEFAULT_PROXY_URL, model: 'gemini-2.5-flash', currentUser: 'demo' };
+    let userData = null; // { goals, customPrompt, presets, logs }
+    let currentDate = todayStr();
+    let captureMode = 'meal';
+    let pendingImg = null;
+    let revDraft = { id: null, mealType: '午餐', date: currentDate, time: '12:00', image: null, aiNote: '', items: [] };
+    let coachPeriod = 'daily';
+    let reportPeriod = 'daily';
+
+    // ==================== STORAGE ====================
+    function loadGlobalCfg() {
+      try {
+        const raw = localStorage.getItem(GLOBAL_CFG_KEY);
+        if (raw) globalCfg = { ...globalCfg, ...JSON.parse(raw) };
+if (!globalCfg.proxyUrl) globalCfg.proxyUrl = DEFAULT_PROXY_URL;
+      } catch (e) {}
+    }
+    function saveGlobalCfg() {
+      localStorage.setItem(GLOBAL_CFG_KEY, JSON.stringify(globalCfg));
+    }
+
+    function buildSeedDemoData() {
+      const t0 = todayStr(0), t1 = todayStr(-1), t2 = todayStr(-2);
+      return {
+        goals: { ...DEFAULT_GOALS },
+        customPrompt: '預設台灣外食與超商標準；白飯未註明預設為半碗約100g；飲料預設無糖；請特別留意每餐蛋白質是否達 30g。',
+        presets: JSON.parse(JSON.stringify(DEFAULT_PRESETS)),
+        logs: {
+          [t0]: {
+            water: 1000,
+            meals: [
+              { id: 'd1', mealType: '早餐', time: '08:15', image: null, aiNote: '蛋白質達 36g 非常理想！', items: [
+                { name: '茶葉蛋', weight: 110, kcal: 150, protein: 13.4, carbs: 1.2, fat: 10.2, fiber: 0, sugar: 0.4, sodium: 420, satFat: 3.1 },
+                { name: '無糖高蛋白豆漿', weight: 400, kcal: 196, protein: 22.8, carbs: 10.4, fat: 6.8, fiber: 2.0, sugar: 1.6, sodium: 180, satFat: 1.0 }
+              ]},
+              { id: 'd2', mealType: '午餐', time: '12:30', image: null, aiNote: '雞腿便當蔬菜量稍少，建議晚餐多補充深綠色蔬菜。', items: [
+                { name: '烤雞腿(去皮)', weight: 130, kcal: 230, protein: 30.5, carbs: 2.5, fat: 10.5, fiber: 0, sugar: 1.2, sodium: 410, satFat: 2.9 },
+                { name: '白飯(半碗)', weight: 100, kcal: 143, protein: 2.7, carbs: 31.3, fat: 0.3, fiber: 0.4, sugar: 0.1, sodium: 3, satFat: 0.1 },
+                { name: '蒜炒高麗菜', weight: 90, kcal: 62, protein: 1.6, carbs: 5.5, fat: 3.7, fiber: 2.1, sugar: 2.0, sodium: 230, satFat: 0.5 }
+              ]}
+            ]
+          },
+          [t1]: {
+            water: 1750,
+            meals: [
+              { id: 'd3', mealType: '早餐', time: '08:30', image: null, aiNote: '', items: [{ name: '無糖冰美式', weight: 360, kcal: 10, protein: 0.3, carbs: 1.8, fat: 0, fiber: 0, sugar: 0, sodium: 15, satFat: 0 }, { name: '高麗菜水煎包', weight: 110, kcal: 235, protein: 6.8, carbs: 30.5, fat: 9.6, fiber: 2.1, sugar: 2.5, sodium: 390, satFat: 2.4 }] },
+              { id: 'd4', mealType: '午餐', time: '12:40', image: null, aiNote: '', items: [{ name: '健康餐盒(舒肥雞)', weight: 420, kcal: 540, protein: 38.0, carbs: 56.0, fat: 16.0, fiber: 7.2, sugar: 4.0, sodium: 690, satFat: 3.2 }] },
+              { id: 'd5', mealType: '晚餐', time: '19:10', image: null, aiNote: '', items: [{ name: '牛肉湯麵(半碗麵)', weight: 450, kcal: 495, protein: 29.0, carbs: 46.0, fat: 21.0, fiber: 3.1, sugar: 3.5, sodium: 1120, satFat: 7.8 }] }
+            ]
+          },
+          [t2]: {
+            water: 2000,
+            meals: [
+              { id: 'd6', mealType: '午餐', time: '12:15', image: null, aiNote: '', items: [{ name: '八方雲集招牌鍋貼(8顆)', weight: 224, kcal: 448, protein: 16.8, carbs: 46.4, fat: 21.6, fiber: 2.6, sugar: 3.2, sodium: 784, satFat: 6.0 }] },
+              { id: 'd7', mealType: '晚餐', time: '18:50', image: null, aiNote: '', items: [{ name: '鮭魚地瓜溫沙拉', weight: 380, kcal: 510, protein: 34.0, carbs: 42.0, fat: 22.0, fiber: 6.8, sugar: 5.5, sodium: 420, satFat: 4.1 }] }
+            ]
+          }
+        }
+      };
+    }
+
+    function loadUserData(username) {
+      const key = APP_PREFIX + 'data_' + username;
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) {
+          userData = JSON.parse(raw);
+          userData.goals = { ...DEFAULT_GOALS, ...(userData.goals || {}) };
+          if (!userData.presets) userData.presets = JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+          if (!userData.logs) userData.logs = {};
+          return;
+        }
+      } catch (e) {}
+      if (username === 'demo') {
+        userData = buildSeedDemoData();
+        saveUserData();
+      } else {
+        userData = { goals: { ...DEFAULT_GOALS }, customPrompt: '', presets: JSON.parse(JSON.stringify(DEFAULT_PRESETS)), logs: {} };
+        saveUserData();
+      }
+    }
+
+    function saveUserData() {
+      const key = APP_PREFIX + 'data_' + globalCfg.currentUser;
+      try { localStorage.setItem(key, JSON.stringify(userData)); }
+      catch (e) { showToast('儲存空間接近上限，建議清理舊照片', 'warn'); }
+      // 同步寫入 Firebase 雲端（排除 demo 帳號）
+      if (fbDb && fbAuth && fbAuth.currentUser && globalCfg.currentUser !== 'demo') {
+        fbDb.collection('nutrilens_users').doc(fbAuth.currentUser.uid).set(userData, { merge: true })
+          .catch(err => console.warn('雲端同步失敗:', err));
+      }
+    }
+
+    function ensureDay(d) {
+      if (!userData.logs[d]) userData.logs[d] = { meals: [], water: 0 };
+      return userData.logs[d];
+    }
+
+    // ==================== THEME ====================
+    function setTheme(theme) {
+      globalCfg.theme = theme;
+      document.documentElement.setAttribute('data-theme', theme);
+      const colors = { glacier: '#0284C7', mint: '#0F766E', cocoa: '#7C4A32', obsidian: '#0F172A' };
+      document.getElementById('meta-theme-color').setAttribute('content', colors[theme] || '#0284C7');
+      document.querySelectorAll('.theme-dot').forEach(dot => {
+        dot.classList.toggle('active', dot.dataset.themeBtn === theme);
+      });
+      saveGlobalCfg();
+      renderDashboard();
+    }
+
+    // ==================== UI HELPERS ====================
+    function showToast(msg, type = 'info') {
+      const w = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast ' + (type !== 'info' ? type : '');
+      el.textContent = msg;
+      w.appendChild(el);
+      setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity .3s'; setTimeout(() => el.remove(), 300); }, 2500);
+    }
+    function openModal(id) { document.getElementById(id).classList.add('open'); }
+    function closeModal(id) { document.getElementById(id).classList.remove('open'); }
+    function esc(s) { return String(s || '').replace(/[&<>"']/g, m => ({ '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;' }[m])); }
+    function r1(n) { return Math.round(Number(n || 0) * 10) / 10; }
+
+    function sumItems(items) {
+      const t = { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0, sodium: 0, satFat: 0 };
+      (items || []).forEach(it => Object.keys(t).forEach(k => t[k] += Number(it[k] || 0)));
+      return t;
+    }
+    function sumDay(d) {
+      const day = ensureDay(d);
+      const t = { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0, sodium: 0, satFat: 0, water: day.water || 0 };
+      (day.meals || []).forEach(m => {
+        const mt = sumItems(m.items);
+        Object.keys(mt).forEach(k => t[k] += mt[k]);
+      });
+      return t;
+    }
+
+    // ==================== PURE INLINE SVG CHARTS ====================
+    function buildDonutSVG(protein, carbs, fat, size = 104, isPie = false) {
+      const pCal = protein * 4, cCal = carbs * 4, fCal = fat * 9;
+      const total = pCal + cCal + fCal;
+      const r = isPie ? 26 : 36;
+      const strokeW = isPie ? 52 : 16;
+      const circ = 2 * Math.PI * r;
+      if (total <= 0) {
+        return `<svg width="${size}" height="${size}" viewBox="0 0 100 100">
+          <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--surface-soft)" stroke-width="${strokeW}" />
+          <text x="50" y="54" text-anchor="middle" font-size="10" fill="var(--muted)">尚無資料</text>
+        </svg>`;
+      }
+      const pLen = (pCal / total) * circ;
+      const cLen = (cCal / total) * circ;
+      const fLen = (fCal / total) * circ;
+      const pPct = Math.round((pCal / total) * 100);
+      const cPct = Math.round((cCal / total) * 100);
+      const fPct = Math.max(0, 100 - pPct - cPct);
+      return `<svg width="${size}" height="${size}" viewBox="0 0 100 100" style="transform:rotate(-90deg)">
+        <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--protein)" stroke-width="${strokeW}" stroke-dasharray="${pLen} ${circ}" stroke-dashoffset="0" />
+        <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--carbs)" stroke-width="${strokeW}" stroke-dasharray="${cLen} ${circ}" stroke-dashoffset="-${pLen}" />
+        <circle cx="50" cy="50" r="${r}" fill="none" stroke="var(--fat)" stroke-width="${strokeW}" stroke-dasharray="${fLen} ${circ}" stroke-dashoffset="-${pLen + cLen}" />
+      </svg>` + (isPie ? `<div style="font-size:11px;margin-left:10px;line-height:1.8;" class="tabular-nums">
+        <div><span style="color:var(--protein);">●</span> 蛋白 <b>${pPct}%</b></div>
+        <div><span style="color:var(--carbs);">●</span> 碳水 <b>${cPct}%</b></div>
+        <div><span style="color:var(--fat);">●</span> 脂肪 <b>${fPct}%</b></div>
+      </div>` : '');
+    }
+
+    function buildBarSVG(series, goalKcal) {
+      const w = 320, h = 150, padL = 32, padB = 22, padT = 10, padR = 8;
+      const maxVal = Math.max(goalKcal * 1.15, ...series.map(s => s.kcal), 500);
+      const plotW = w - padL - padR, plotH = h - padT - padB;
+      const barW = Math.max(4, Math.min(22, (plotW / Math.max(series.length, 1)) * 0.68));
+      const step = plotW / Math.max(series.length, 1);
+      const goalY = padT + plotH * (1 - goalKcal / maxVal);
+
+      const bars = series.map((s, i) => {
+        const bh = Math.max(1, (s.kcal / maxVal) * plotH);
+        const x = padL + i * step + (step - barW) / 2;
+        const y = padT + plotH - bh;
+        const color = s.kcal > goalKcal * 1.1 ? 'var(--fat)' : 'var(--primary)';
+        const showLbl = series.length <= 10 || i % Math.ceil(series.length / 7) === 0;
+        return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${barW.toFixed(1)}" height="${bh.toFixed(1)}" rx="3" fill="${color}" />` +
+          (showLbl ? `<text x="${(x + barW/2).toFixed(1)}" y="${h - 6}" text-anchor="middle" font-size="8.5" fill="var(--muted)">${s.label}</text>` : '');
+      }).join('');
+
+      return `<svg viewBox="0 0 ${w} ${h}" style="width:100%;height:auto;display:block;">
+        <line x1="${padL}" y1="${goalY.toFixed(1)}" x2="${w - padR}" y2="${goalY.toFixed(1)}" stroke="var(--danger)" stroke-width="1" stroke-dasharray="3 3" opacity="0.6" />
+        <text x="${padL - 4}" y="${padT + 6}" text-anchor="end" font-size="8" fill="var(--muted)">${Math.round(maxVal)}</text>
+        <text x="${padL - 4}" y="${h - padB}" text-anchor="end" font-size="8" fill="var(--muted)">0</text>
+        ${bars}
+      </svg>`;
+    }
+
+    // ==================== DASHBOARD RENDER ====================
+    function changeDate(delta) {
+      const d = new Date(currentDate + 'T00:00:00');
+      d.setDate(d.getDate() + delta);
+      currentDate = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+      renderDashboard();
+    }
+    function onDateChange(val) { if (val) { currentDate = val; renderDashboard(); } }
+    function goToday() { currentDate = todayStr(); renderDashboard(); }
+
+    function renderDashboard() {
+      document.getElementById('header-user-status').textContent = `目前帳號：${globalCfg.currentUser}`;
+      document.getElementById('header-auth-label').textContent = globalCfg.currentUser;
+      document.getElementById('current-date-input').value = currentDate;
+
+      const aiBadge = document.getElementById('ai-mode-badge');
+      if (globalCfg.apiKey || globalCfg.proxyUrl) {
+        aiBadge.textContent = 'AI 已連線';
+        aiBadge.style.background = 'var(--primary-soft)';
+        aiBadge.style.color = 'var(--primary)';
+      } else {
+        aiBadge.textContent = '展示模式';
+        aiBadge.style.background = 'var(--warn-soft)';
+        aiBadge.style.color = 'var(--warn)';
+      }
+
+      const t = sumDay(currentDate);
+      const g = userData.goals;
+
+      // Ring
+      document.getElementById('hero-kcal').textContent = Math.round(t.kcal);
+      document.getElementById('hero-kcal-goal').textContent = `/ ${g.kcal}`;
+      const ratio = Math.min(t.kcal / Math.max(g.kcal, 1), 1);
+      const arc = document.getElementById('hero-ring-arc');
+      arc.style.strokeDashoffset = String(314.16 * (1 - ratio));
+      arc.style.stroke = t.kcal > g.kcal ? 'var(--fat)' : 'var(--primary)';
+
+      const rem = Math.round(g.kcal - t.kcal);
+      document.getElementById('kcal-remain-label').textContent = rem >= 0 ? `還可攝取 ${rem} kcal` : `超出目標 ${Math.abs(rem)} kcal`;
+      document.getElementById('kcal-remain-label').style.color = rem >= 0 ? 'var(--primary)' : 'var(--fat)';
+
+      // Macro Grid
+      const pCal = t.protein * 4, cCal = t.carbs * 4, fCal = t.fat * 9;
+      const mSum = pCal + cCal + fCal;
+      document.getElementById('pct-p').textContent = mSum ? Math.round(pCal / mSum * 100) + '%' : '0%';
+      document.getElementById('pct-c').textContent = mSum ? Math.round(cCal / mSum * 100) + '%' : '0%';
+      document.getElementById('pct-f').textContent = mSum ? Math.max(0, 100 - Math.round(pCal / mSum * 100) - Math.round(cCal / mSum * 100)) + '%' : '0%';
+      document.getElementById('lbl-fiber-pct').textContent = Math.round(t.fiber / Math.max(g.fiber, 1) * 100) + '%';
+
+      ['protein','carbs','fat','fiber'].forEach(k => {
+        document.getElementById(`val-${k}`).textContent = r1(t[k]);
+        document.getElementById(`goal-${k}-lbl`).textContent = g[k];
+        document.getElementById(`bar-${k}`).style.width = Math.min(100, (t[k] / Math.max(g[k], 1)) * 100) + '%';
+      });
+
+      // Water
+      document.getElementById('water-val').textContent = t.water;
+      document.getElementById('water-goal-lbl').textContent = g.water;
+
+      // Donut + Secondary Bars
+      document.getElementById('dashboard-donut-wrap').innerHTML = buildDonutSVG(t.protein, t.carbs, t.fat, 104, false);
+      const sec = [
+        { k: 'sugar', label: '糖分上限', unit: 'g', color: 'var(--warn)' },
+        { k: 'sodium', label: '鈉上限', unit: 'mg', color: 'var(--fat)' },
+        { k: 'satFat', label: '飽和脂肪', unit: 'g', color: 'var(--danger)' },
+      ];
+      document.getElementById('secondary-nutrient-bars').innerHTML = sec.map(s => {
+        const val = s.k === 'sodium' ? Math.round(t[s.k]) : r1(t[s.k]);
+        const pct = Math.min(100, Math.round(t[s.k] / Math.max(g[s.k], 1) * 100));
+        const over = t[s.k] > g[s.k];
+        return `<div>
+          <div class="nutrient-item-head tabular-nums">
+            <span style="color:var(--muted);">${s.label}</span>
+            <span style="font-weight:600;color:${over ? 'var(--danger)' : 'var(--ink)'};">${val} / ${g[s.k]} ${s.unit}</span>
+          </div>
+          <div class="nutrient-track"><div class="nutrient-fill" style="width:${pct}%;background:${over ? 'var(--danger)' : s.color};"></div></div>
+        </div>`;
+      }).join('');
+
+      // Quick Presets Strip
+      document.getElementById('quick-presets-strip').innerHTML = (userData.presets || []).map(p =>
+        `<button class="quick-chip" onclick="applyPreset('${p.id}')">+ ${esc(p.name)}</button>`
+      ).join('') || `<span style="font-size:11px;color:var(--muted);">尚無常吃項目</span>`;
+
+      renderMealsTimeline();
+    }
+
+    function addWater(delta) {
+      const day = ensureDay(currentDate);
+      day.water = Math.max(0, (day.water || 0) + delta);
+      saveUserData();
+      renderDashboard();
+    }
+
+    function renderMealsTimeline() {
+      const day = ensureDay(currentDate);
+      const wrap = document.getElementById('meals-timeline');
+      if (!day.meals.length) {
+        wrap.innerHTML = `<div class="card" style="text-align:center;padding:28px 14px;">
+          <div style="font-size:24px;margin-bottom:6px;">🍽️</div>
+          <div style="font-size:13px;font-weight:700;">這一天尚未紀錄餐點</div>
+          <div style="font-size:11.5px;color:var(--muted);margin-top:3px;">點擊「拍照辨識 / 新增餐點」或常吃清單一鍵帶入</div>
+        </div>`;
+        return;
+      }
+      const groups = {};
+      day.meals.forEach(m => {
+        const k = m.mealType || '其他';
+        if (!groups[k]) groups[k] = [];
+        groups[k].push(m);
+      });
+      const keys = [...MEAL_ORDER.filter(k => groups[k]), ...Object.keys(groups).filter(k => !MEAL_ORDER.includes(k))];
+      wrap.innerHTML = keys.map(type => {
+        const meals = groups[type];
+        const gKcal = meals.reduce((a, m) => a + sumItems(m.items).kcal, 0);
+        return `<div class="meal-group">
+          <div class="meal-group-head">
+            <span>${esc(type)}</span>
+            <span class="tabular-nums" style="color:var(--primary);">${Math.round(gKcal)} kcal</span>
+          </div>
+          ${meals.map(m => {
+            const mt = sumItems(m.items);
+            return `<div class="meal-row">
+              ${m.image ? `<img src="${m.image}" class="meal-thumb" alt="餐點" />` : ''}
+              <div class="meal-body">
+                <div style="display:flex;justify-content:space-between;gap:6px;">
+                  <div class="meal-name">${m.items.map(i => esc(i.name)).join('、')}</div>
+                  <div style="font-size:11px;color:var(--muted);flex-shrink:0;" class="tabular-nums">${m.time || ''}</div>
+                </div>
+                <div class="meal-tags tabular-nums">
+                  <span class="tag" style="font-weight:700;">${Math.round(mt.kcal)} kcal</span>
+                  <span class="tag" style="color:var(--protein);">蛋白 ${r1(mt.protein)}g</span>
+                  <span class="tag" style="color:var(--carbs);">碳水 ${r1(mt.carbs)}g</span>
+                  <span class="tag" style="color:var(--fat);">脂 ${r1(mt.fat)}g</span>
+                  <span class="tag" style="color:var(--fiber);">纖 ${r1(mt.fiber)}g</span>
+                </div>
+                ${m.aiNote ? `<div style="font-size:11px;color:var(--muted);margin-top:4px;">💡 ${esc(m.aiNote)}</div>` : ''}
+                <div class="meal-actions">
+                  <button class="link-btn" onclick="editMeal('${m.id}')">編輯成分表</button>
+                  <button class="link-btn danger" onclick="deleteMeal('${m.id}')">刪除</button>
+                </div>
+              </div>
+            </div>`;
+          }).join('')}
+        </div>`;
+      }).join('');
+    }
+
+    // ==================== GEMINI CALLER (DIRECT OR CLOUDFLARE PROXY) ====================
+    async function callGemini(parts, expectJson = false) {
+      const model = globalCfg.model || 'gemini-2.5-flash';
+      const body = {
+        contents: [{ parts }],
+        generationConfig: expectJson ? { response_mime_type: 'application/json', temperature: 0.2 } : { temperature: 0.4 }
+      };
+      const endpoint = globalCfg.apiKey
+        ? `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${encodeURIComponent(globalCfg.apiKey)}`
+        : (globalCfg.proxyUrl || DEFAULT_PROXY_URL).replace(/\/$/, '') + `?model=${encodeURIComponent(model)}`;
+      const res = await fetch(endpoint, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      const data = await res.json();
+      return data?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+    }
+
+    // ==================== PHOTO CAPTURE ====================
+    function openCaptureModal(mode = 'meal') {
+      setCaptureMode(mode);
+      pendingImg = null;
+      document.getElementById('cap-preview').style.display = 'none';
+      document.getElementById('cap-placeholder').style.display = 'block';
+      document.getElementById('cap-hint').value = '';
+      openModal('capture-modal');
+    }
+    function setCaptureMode(m) {
+      captureMode = m;
+      document.getElementById('cap-mode-meal').classList.toggle('active', m === 'meal');
+      document.getElementById('cap-mode-label').classList.toggle('active', m === 'label');
+    }
+    function onPhotoFile(e) {
+      const f = e.target.files?.[0];
+      if (!f) return;
+      const reader = new FileReader();
+      reader.onload = ev => {
+        const img = new Image();
+        img.onload = () => {
+          const max = 960;
+          let { width, height } = img;
+          if (width > max || height > max) {
+            if (width > height) { height = Math.round(height * max / width); width = max; }
+            else { width = Math.round(width * max / height); height = max; }
+          }
+          const c = document.createElement('canvas');
+          c.width = width; c.height = height;
+          c.getContext('2d').drawImage(img, 0, 0, width, height);
+          pendingImg = c.toDataURL('image/jpeg', 0.72);
+          const p = document.getElementById('cap-preview');
+          p.src = pendingImg; p.style.display = 'block';
+          document.getElementById('cap-placeholder').style.display = 'none';
+        };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(f);
+    }
+
+    async function runPhotoAnalysis() {
+      if (!pendingImg) { showToast('請先拍照或選擇照片', 'warn'); return; }
+      const btn = document.getElementById('cap-analyze-btn');
+      const hint = document.getElementById('cap-hint').value.trim();
+      btn.disabled = true; btn.textContent = 'AI 辨識中...';
+      try {
+        let parsed;
+        if (globalCfg.apiKey || globalCfg.proxyUrl) {
+          const base64 = pendingImg.split(',')[1];
+          const prior = userData.customPrompt || '台灣外食標準';
+          const prompt = captureMode === 'label'
+            ? `你是台灣營養師。請讀取此食品「營養標示」圖片（以每份為準），嚴格只回傳 JSON：{"aiNote":"1句簡短提醒","items":[{"name":"","weight":100,"kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0,"satFat":0}]}。補充：${hint}`
+            : `你是台灣營養師。請辨識餐點照片中的每項食物與份量，並估算完整營養素。個人先驗知識：${prior}。補充：${hint}。嚴格只回傳 JSON：{"aiNote":"1-2句繁體中文提醒","items":[{"name":"","weight":100,"kcal":0,"protein":0,"carbs":0,"fat":0,"fiber":0,"sugar":0,"sodium":0,"satFat":0}]}`;
+          const text = await callGemini([{ text: prompt }, { inline_data: { mime_type: 'image/jpeg', data: base64 } }], true);
+          parsed = JSON.parse(text.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
+        } else {
+          await new Promise(r => setTimeout(r, 700));
+          parsed = captureMode === 'label'
+            ? { aiNote: '【展示模式】已讀取包裝標示範例，請確認份數後再記錄。', items: [{ name: '包裝食品(每份)', weight: 100, kcal: 245, protein: 11.2, carbs: 26.5, fat: 10.1, fiber: 2.4, sugar: 4.5, sodium: 420, satFat: 3.0 }] }
+            : { aiNote: '【展示模式】未設 API Key，已帶入台灣常見排骨便當範例，可直接修改倍率或數值。', items: [
+                { name: '滷排骨(去骨)', weight: 120, kcal: 280, protein: 24.5, carbs: 8.5, fat: 16.5, fiber: 0.3, sugar: 1.5, sodium: 610, satFat: 5.2 },
+                { name: '白飯(半碗)', weight: 100, kcal: 143, protein: 2.7, carbs: 31.3, fat: 0.3, fiber: 0.4, sugar: 0.1, sodium: 3, satFat: 0.1 },
+                { name: '炒高麗菜', weight: 90, kcal: 62, protein: 1.6, carbs: 5.5, fat: 3.7, fiber: 2.1, sugar: 2.0, sodium: 230, satFat: 0.5 },
+                { name: '滷蛋', weight: 55, kcal: 82, protein: 6.8, carbs: 1.0, fat: 5.6, fiber: 0, sugar: 0.3, sodium: 260, satFat: 1.7 }
+              ]};
+        }
+        const now = new Date();
+        closeModal('capture-modal');
+        openReviewModal({
+          id: null, mealType: guessMealType(), date: currentDate,
+          time: `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
+          image: pendingImg, aiNote: parsed.aiNote || '', items: parsed.items || []
+        });
+      } catch (err) {
+        showToast('辨識失敗：' + err.message, 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = '開始辨識成分';
+      }
+    }
+
+    function guessMealType() {
+      const h = new Date().getHours();
+      if (h >= 5 && h < 10) return '早餐';
+      if (h >= 10 && h < 14) return '午餐';
+      if (h >= 14 && h < 17) return '點心';
+      if (h >= 17 && h < 21) return '晚餐';
+      return '消夜';
+    }
+
+    // ==================== TWO-STEP CONFIRMATION TABLE ====================
+    function openManualEntry() {
+      const now = new Date();
+      openReviewModal({
+        id: null, mealType: guessMealType(), date: currentDate,
+        time: `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
+        image: null, aiNote: '',
+        items: [{ name: '', weight: 100, kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0, sodium: 0, satFat: 0 }]
+      });
+    }
+
+    function openReviewModal(draft) {
+      revDraft = JSON.parse(JSON.stringify(draft));
+      document.getElementById('review-title').textContent = draft.id ? '編輯餐點成分表' : '確認與編輯成分表';
+      document.getElementById('rev-meal-type').value = revDraft.mealType || '午餐';
+      document.getElementById('rev-date').value = revDraft.date || currentDate;
+      document.getElementById('rev-time').value = revDraft.time || '12:00';
+      document.getElementById('rev-save-preset').checked = false;
+
+      const banner = document.getElementById('review-ai-banner');
+      const thumb = document.getElementById('review-thumb');
+      if (revDraft.aiNote || revDraft.image) {
+        banner.style.display = 'flex';
+        document.getElementById('review-ai-note').textContent = revDraft.aiNote || '已載入照片，請確認成分後再按「確認並記錄此餐」。';
+        if (revDraft.image) { thumb.src = revDraft.image; thumb.style.display = 'block'; }
+        else { thumb.style.display = 'none'; }
+      } else { banner.style.display = 'none'; }
+
+      renderRevRows();
+      openModal('review-modal');
+    }
+
+    function renderRevRows() {
+      document.getElementById('rev-tbody').innerHTML = revDraft.items.map((it, idx) => `
+        <tr>
+          <td><input type="text" value="${esc(it.name)}" onchange="updateRev(${idx},'name',this.value)" /></td>
+          <td><input type="number" class="tabular-nums" value="${it.weight || 0}" oninput="updateRev(${idx},'weight',this.value)" /></td>
+          <td style="white-space:nowrap;">
+            <button class="scale-btn" onclick="scaleRev(${idx},0.5)">0.5x</button>
+            <button class="scale-btn" onclick="scaleRev(${idx},1.5)">1.5x</button>
+            <button class="scale-btn" onclick="scaleRev(${idx},2)">2x</button>
+          </td>
+          ${['kcal','protein','carbs','fat','fiber','sugar','sodium','satFat'].map(f =>
+            `<td><input type="number" step="0.1" class="tabular-nums" value="${r1(it[f])}" oninput="updateRev(${idx},'${f}',this.value)" /></td>`
+          ).join('')}
+          <td style="text-align:center;"><button style="color:var(--danger);font-weight:700;" onclick="removeRevRow(${idx})">✕</button></td>
+        </tr>`).join('');
+      renderRevTotals();
+    }
+
+    function updateRev(i, k, v) { revDraft.items[i][k] = k === 'name' ? v : Number(v || 0); renderRevTotals(); }
+    function scaleRev(i, f) {
+      ['weight','kcal','protein','carbs','fat','fiber','sugar','sodium','satFat'].forEach(k => revDraft.items[i][k] = r1((revDraft.items[i][k] || 0) * f));
+      renderRevRows();
+    }
+    function addReviewRow() {
+      revDraft.items.push({ name: '新項目', weight: 100, kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0, sodium: 0, satFat: 0 });
+      renderRevRows();
+    }
+    function removeRevRow(i) {
+      if (revDraft.items.length <= 1) return;
+      revDraft.items.splice(i, 1); renderRevRows();
+    }
+    function renderRevTotals() {
+      const t = sumItems(revDraft.items);
+      const list = [['熱量', Math.round(t.kcal)+'kcal'],['蛋白', r1(t.protein)+'g'],['碳水', r1(t.carbs)+'g'],['脂肪', r1(t.fat)+'g'],['纖維', r1(t.fiber)+'g'],['糖', r1(t.sugar)+'g'],['鈉', Math.round(t.sodium)+'mg'],['飽和脂', r1(t.satFat)+'g']];
+      document.getElementById('rev-totals').innerHTML = list.map(x => `<div class="total-box"><div class="total-box-label">${x[0]}</div><div class="total-box-val">${x[1]}</div></div>`).join('');
+    }
+
+    function confirmSaveMeal() {
+      const items = revDraft.items.filter(i => i.name.trim());
+      if (!items.length) { showToast('請至少填寫一個品項名稱', 'warn'); return; }
+      const date = document.getElementById('rev-date').value || currentDate;
+      const mealType = document.getElementById('rev-meal-type').value.trim() || '其他';
+      const time = document.getElementById('rev-time').value || '12:00';
+      if (revDraft.id) Object.keys(userData.logs).forEach(d => userData.logs[d].meals = (userData.logs[d].meals || []).filter(m => m.id !== revDraft.id));
+      ensureDay(date).meals.push({ id: revDraft.id || 'm_' + Date.now(), mealType, time, image: revDraft.image, aiNote: revDraft.aiNote, items });
+
+      if (document.getElementById('rev-save-preset').checked) {
+        const name = items.map(i => i.name).join(' + ').slice(0, 18);
+        userData.presets.unshift({ id: 'pr_' + Date.now(), name, mealType, items: JSON.parse(JSON.stringify(items)) });
+      }
+      currentDate = date;
+      saveUserData();
+      closeModal('review-modal');
+      renderDashboard();
+      showToast('已確認並記錄此餐');
+    }
+
+    function editMeal(id) {
+      const m = ensureDay(currentDate).meals.find(x => x.id === id);
+      if (m) openReviewModal({ ...m, date: currentDate });
+    }
+    function deleteMeal(id) {
+      ensureDay(currentDate).meals = ensureDay(currentDate).meals.filter(x => x.id !== id);
+      saveUserData(); renderDashboard(); showToast('已刪除紀錄');
+    }
+
+    // ==================== PRESETS ====================
+    function applyPreset(id) {
+      const p = userData.presets.find(x => x.id === id);
+      if (!p) return;
+      const now = new Date();
+      openReviewModal({
+        id: null, mealType: p.mealType || guessMealType(), date: currentDate,
+        time: `${String(now.getHours()).padStart(2,'0')}:${String(now.getMinutes()).padStart(2,'0')}`,
+        image: null, aiNote: `已從常吃清單「${p.name}」帶入，可直接微調倍率。`, items: JSON.parse(JSON.stringify(p.items))
+      });
+    }
+    function openPresetsModal() {
+      document.getElementById('presets-manager-list').innerHTML = (userData.presets || []).map(p => {
+        const t = sumItems(p.items);
+        return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border:1px solid var(--border);border-radius:10px;background:var(--surface-soft);">
+          <div>
+            <div style="font-size:12.5px;font-weight:700;">${esc(p.name)} <span style="font-size:10px;color:var(--muted);font-weight:400;">(${esc(p.mealType)})</span></div>
+            <div style="font-size:11px;color:var(--muted);" class="tabular-nums">${Math.round(t.kcal)} kcal｜蛋白 ${r1(t.protein)}g｜碳 ${r1(t.carbs)}g｜脂 ${r1(t.fat)}g</div>
+          </div>
+          <button class="link-btn danger" style="font-size:11.5px;" onclick="deletePreset('${p.id}')">刪除</button>
+        </div>`;
+      }).join('') || '<div style="font-size:12px;color:var(--muted);">尚無常吃項目</div>';
+      openModal('presets-modal');
+    }
+    function deletePreset(id) {
+      userData.presets = userData.presets.filter(p => p.id !== id);
+      saveUserData(); openPresetsModal(); renderDashboard();
+    }
+
+    // ==================== PERIOD STATS HELPER ====================
+    function getDatesInPeriod(period) {
+      const n = period === 'daily' ? 1 : period === 'weekly' ? 7 : 30;
+      const arr = [];
+      const end = new Date(currentDate + 'T00:00:00');
+      for (let i = n - 1; i >= 0; i--) {
+        const d = new Date(end); d.setDate(end.getDate() - i);
+        arr.push(`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`);
+      }
+      return arr;
+    }
+
+    function aggregatePeriod(period) {
+      const dates = getDatesInPeriod(period);
+      const sum = { kcal: 0, protein: 0, carbs: 0, fat: 0, fiber: 0, sugar: 0, sodium: 0, satFat: 0, water: 0 };
+      const series = [], mealsList = [], freq = {};
+      let activeDays = 0;
+      dates.forEach(d => {
+        const t = sumDay(d);
+        const day = ensureDay(d);
+        if (day.meals.length) activeDays++;
+        Object.keys(sum).forEach(k => sum[k] += t[k]);
+        series.push({ date: d, label: d.slice(5), kcal: Math.round(t.kcal) });
+        day.meals.forEach(m => {
+          mealsList.push({ date: d, ...m, totals: sumItems(m.items) });
+          m.items.forEach(it => { freq[it.name] = (freq[it.name] || 0) + 1; });
+        });
+      });
+      const div = period === 'daily' ? 1 : Math.max(activeDays, 1);
+      const avg = {};
+      Object.keys(sum).forEach(k => avg[k] = sum[k] / div);
+      const topFoods = Object.entries(freq).sort((a,b) => b[1]-a[1]).slice(0, 6).map(x => `${x[0]}(${x[1]}次)`);
+      return { dates, activeDays, sum, avg, series, mealsList, topFoods };
+    }
+
+    // ==================== AI 飲食建議 (COACH) ====================
+    function openCoachModal() {
+      document.getElementById('coach-model-label').textContent = `使用模型：${globalCfg.model}`;
+      setCoachPeriod(coachPeriod);
+      openModal('coach-modal');
+    }
+    function setCoachPeriod(p) {
+      coachPeriod = p;
+      ['daily','weekly','monthly'].forEach(k => document.getElementById('coach-tab-' + k).classList.toggle('active', k === p));
+      const agg = aggregatePeriod(p);
+      document.getElementById('coach-summary-strip').innerHTML = [
+        [p === 'daily' ? '總熱量' : '日均熱量', Math.round(agg.avg.kcal) + ' kcal'],
+        ['日均蛋白', r1(agg.avg.protein) + ' g'],
+        ['日均纖維', r1(agg.avg.fiber) + ' g'],
+        ['有紀錄天數', `${agg.activeDays} / ${agg.dates.length} 天`],
+      ].map(x => `<div class="report-kpi"><div class="report-kpi-label">${x[0]}</div><div class="report-kpi-val">${x[1]}</div></div>`).join('');
+      document.getElementById('coach-output').innerHTML = `<div class="ai-section"><p style="color:var(--muted);">點擊上方「產生深度建議報告」，系統會根據你在這個區間的真實紀錄與個人先驗知識，產出完整的調整建議。</p></div>`;
+    }
+
+    async function generateCoachAdvice() {
+      const btn = document.getElementById('coach-gen-btn');
+      btn.disabled = true; btn.textContent = '分析中...';
+      const agg = aggregatePeriod(coachPeriod);
+      const g = userData.goals;
+      const periodName = coachPeriod === 'daily' ? '當日' : coachPeriod === 'weekly' ? '近 7 日平均' : '近 30 日平均';
+      try {
+        let report;
+        if (globalCfg.apiKey || globalCfg.proxyUrl) {
+          const prompt = `你是台灣專業註冊營養師。請依據以下使用者的「${periodName}」真實飲食紀錄與個人先驗知識，給出極具實用性、具體針對其常吃食物的詳盡繁體中文飲食調整建議。
+【每日目標】熱量 ${g.kcal}kcal、蛋白 ${g.protein}g、碳水 ${g.carbs}g、脂肪 ${g.fat}g、纖維 ${g.fiber}g、糖上限 ${g.sugar}g、鈉上限 ${g.sodium}mg、飽和脂上限 ${g.satFat}g、飲水 ${g.water}ml
+【${periodName}實際數據（有紀錄 ${agg.activeDays}/${agg.dates.length} 天）】熱量 ${Math.round(agg.avg.kcal)}kcal、蛋白 ${r1(agg.avg.protein)}g、碳水 ${r1(agg.avg.carbs)}g、脂肪 ${r1(agg.avg.fat)}g、纖維 ${r1(agg.avg.fiber)}g、糖 ${r1(agg.avg.sugar)}g、鈉 ${Math.round(agg.avg.sodium)}mg、飽和脂 ${r1(agg.avg.satFat)}g、飲水 ${Math.round(agg.avg.water)}ml
+【最常吃的品項】${agg.topFoods.join('、') || '無'}
+【個人先驗知識】${userData.customPrompt || '無特別設定'}
+
+請嚴格只回傳 JSON：
+{"highlights":["亮點1","亮點2"],"risks":["風險警示1","風險警示2"],"tweaks":["針對常吃食物的具體微調建議1","微調建議2","微調建議3"],"actions":["優先行動1","優先行動2","優先行動3"]}`;
+          const text = await callGemini([{ text: prompt }], true);
+          report = JSON.parse(text.replace(/^```json\s*/i, '').replace(/```$/i, '').trim());
+        } else {
+          await new Promise(r => setTimeout(r, 600));
+          const pGap = Math.round(g.protein - agg.avg.protein);
+          const fGap = Math.round(g.fiber - agg.avg.fiber);
+          report = {
+            highlights: [
+              `你目前在${periodName}中平均攝取熱量為 ${Math.round(agg.avg.kcal)} kcal（目標 ${g.kcal} kcal），整體熱量控管節奏穩定。`,
+              agg.avg.sugar <= g.sugar ? `糖分攝取（${r1(agg.avg.sugar)}g）控制在上限內，維持無糖飲品習慣做得很好。` : `飲水量約 ${Math.round(agg.avg.water)} ml，持續補充水分有助代謝。`
+            ],
+            risks: [
+              pGap > 10 ? `蛋白質平均缺口約 ${pGap}g，可能影響增肌與飽足感。` : `蛋白質達標度佳，但仍需留意單餐分配均勻。`,
+              fGap > 5 ? `膳食纖維（${r1(agg.avg.fiber)}g）明顯低於目標 ${g.fiber}g，外食容易忽略蔬菜量。` : `鈉含量平均 ${Math.round(agg.avg.sodium)}mg，須留意便當醬料與湯底。`
+            ],
+            tweaks: [
+              `你常吃的「${agg.topFoods[0] || '外食便當'}」建議可搭配一份燙青菜或毛豆，補齊纖維與植物性蛋白。`,
+              `若某餐需要控熱量，將白飯維持半碗（約 100g），把空間留給優質蛋白（如舒肥雞胸、茶葉蛋、豆漿）。`,
+              `鈉含量偏高時，吃麵類儘量不喝湯、滷味與便當醬汁減半，能立刻省下 400～600mg 鈉。`
+            ],
+            actions: [
+              `【明天就做】早餐或點心固定補 1 瓶無糖高蛋白豆漿或 2 顆茶葉蛋。`,
+              `【本週目標】每日至少兩餐加入 1 份拳頭大深綠色蔬菜。`,
+              `【飲水習慣】午餐前與下午 3 點各多喝 1 杯 250ml 開水。`
+            ]
+          };
+        }
+        document.getElementById('coach-output').innerHTML = `
+          <div class="ai-section"><h4>1. 整體飲食評價與亮點</h4><ul>${(report.highlights||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+          <div class="ai-section"><h4>2. 潛在缺口與風險警示</h4><ul>${(report.risks||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+          <div class="ai-section"><h4>3. 針對常吃食物的具體微調建議</h4><ul>${(report.tweaks||[]).map(x=>`<li>${esc(x)}</li>`).join('')}</ul></div>
+          <div class="ai-section"><h4>4. 下階段 3 項優先行動清單</h4><ul>${(report.actions||[]).map(x=>`<li><strong>${esc(x)}</strong></li>`).join('')}</ul></div>`;
+      } catch (err) {
+        showToast('產生建議失敗：' + err.message, 'error');
+      } finally {
+        btn.disabled = false; btn.textContent = '產生深度建議報告';
+      }
+    }
+
+    // ==================== EXPORT A4 PDF REPORT ====================
+    function openReportModal() { setReportPeriod(reportPeriod); openModal('report-modal'); }
+    function setReportPeriod(p) {
+      reportPeriod = p;
+      ['daily','weekly','monthly'].forEach(k => document.getElementById('rep-tab-' + k).classList.toggle('active', k === p));
+      const agg = aggregatePeriod(p);
+      const g = userData.goals;
+      document.getElementById('rep-subtitle').textContent = p === 'daily' ? `當日報表：${agg.dates[0]}` : `期間報表：${agg.dates[0]} ～ ${agg.dates[agg.dates.length-1]}（共 ${agg.dates.length} 天）`;
+      document.getElementById('rep-user').textContent = `帳號：${globalCfg.currentUser}`;
+      document.getElementById('rep-date-gen').textContent = `產出：${new Date().toLocaleDateString('zh-TW')}`;
+      document.getElementById('rep-avg-title').textContent = p === 'daily' ? '當日營養素與目標對照表' : '每日平均營養素與目標對照表';
+
+      document.getElementById('rep-kpis').innerHTML = [
+        [p === 'daily' ? '總熱量' : '日均熱量', `${Math.round(agg.avg.kcal)} kcal`],
+        [p === 'daily' ? '總蛋白質' : '日均蛋白質', `${r1(agg.avg.protein)} g`],
+        ['有紀錄天數', `${agg.activeDays} / ${agg.dates.length} 天`],
+        [p === 'daily' ? '總飲水' : '日均飲水', `${Math.round(agg.avg.water)} ml`],
+      ].map(k => `<div class="report-kpi"><div class="report-kpi-label">${k[0]}</div><div class="report-kpi-val">${k[1]}</div></div>`).join('');
+
+      document.getElementById('rep-pie-svg').innerHTML = buildDonutSVG(agg.avg.protein, agg.avg.carbs, agg.avg.fat, 118, true);
+      document.getElementById('rep-bar-svg').innerHTML = buildBarSVG(agg.series, g.kcal);
+
+      const rows = [['熱量','kcal','kcal'],['蛋白質','protein','g'],['碳水化合物','carbs','g'],['脂肪','fat','g'],['膳食纖維','fiber','g'],['糖分','sugar','g'],['鈉含量','sodium','mg'],['飽和脂肪','satFat','g'],['飲水量','water','ml']];
+      document.getElementById('rep-nutrient-table').innerHTML = `<thead><tr><th>營養素</th><th>${p==='daily'?'當日總計':'每日平均'}</th><th>每日目標</th><th>達成率</th></tr></thead><tbody>` +
+        rows.map(([l,k,u]) => {
+          const val = (k==='kcal'||k==='sodium'||k==='water') ? Math.round(agg.avg[k]) : r1(agg.avg[k]);
+          return `<tr><td>${l}</td><td>${val} ${u}</td><td>${g[k]} ${u}</td><td>${Math.round(agg.avg[k]/Math.max(g[k],1)*100)}%</td></tr>`;
+        }).join('') + `</tbody>`;
+
+      document.getElementById('rep-meals-table').innerHTML = `<thead><tr><th>日期時間</th><th>餐別</th><th>品項</th><th>熱量</th><th>蛋白</th><th>碳水</th><th>脂肪</th></tr></thead><tbody>` +
+        (agg.mealsList.length ? agg.mealsList.map(m => `<tr><td>${m.date} ${m.time||''}</td><td>${esc(m.mealType)}</td><td>${m.items.map(i=>esc(i.name)).join('、')}</td><td>${Math.round(m.totals.kcal)}</td><td>${r1(m.totals.protein)}g</td><td>${r1(m.totals.carbs)}g</td><td>${r1(m.totals.fat)}g</td></tr>`).join('') : `<tr><td colspan="7" style="text-align:center;color:var(--muted);">此期間無紀錄</td></tr>`) + `</tbody>`;
+    }
+
+    // ==================== SETTINGS & AUTH ====================
+    function openSettingsModal() {
+      document.getElementById('set-api-key').value = globalCfg.apiKey || '';
+      document.getElementById('set-proxy-url').value = globalCfg.proxyUrl || '';
+      document.getElementById('set-model').value = globalCfg.model || 'gemini-2.5-flash';
+      document.getElementById('set-custom-prompt').value = userData.customPrompt || '';
+      Object.keys(DEFAULT_GOALS).forEach(k => document.getElementById('set-g-' + k).value = userData.goals[k]);
+      openModal('settings-modal');
+    }
+    function saveSettings() {
+      globalCfg.apiKey = document.getElementById('set-api-key').value.trim();
+      globalCfg.proxyUrl = document.getElementById('set-proxy-url').value.trim();
+      globalCfg.model = document.getElementById('set-model').value;
+      userData.customPrompt = document.getElementById('set-custom-prompt').value.trim();
+      Object.keys(DEFAULT_GOALS).forEach(k => userData.goals[k] = Number(document.getElementById('set-g-' + k).value || DEFAULT_GOALS[k]));
+      saveGlobalCfg(); saveUserData();
+      closeModal('settings-modal');
+      renderDashboard();
+      showToast('設定已儲存');
+    }
+
+    function openAuthModal() {
+      document.getElementById('auth-active-user').textContent = globalCfg.currentUser;
+      document.getElementById('auth-id').value = '';
+      document.getElementById('auth-pw').value = '';
+      openModal('auth-modal');
+    }
+    async function authAction(type) {
+      const id = document.getElementById('auth-id').value.trim();
+      const pw = document.getElementById('auth-pw').value;
+      if (!id || pw.length < 6) { showToast('請輸入帳號與至少 6 碼密碼', 'warn'); return; }
+
+      if (fbAuth && fbDb) {
+        try {
+          const email = idToEmail(id);
+          let cred;
+          if (type === 'register') {
+            cred = await fbAuth.createUserWithEmailAndPassword(email, pw);
+            userData = { goals: { ...DEFAULT_GOALS }, customPrompt: '', presets: JSON.parse(JSON.stringify(DEFAULT_PRESETS)), logs: {} };
+            await fbDb.collection('nutrilens_users').doc(cred.user.uid).set(userData);
+          } else {
+            cred = await fbAuth.signInWithEmailAndPassword(email, pw);
+            const snap = await fbDb.collection('nutrilens_users').doc(cred.user.uid).get();
+            if (snap.exists) {
+              userData = snap.data();
+              userData.goals = { ...DEFAULT_GOALS, ...(userData.goals || {}) };
+              if (!userData.presets) userData.presets = JSON.parse(JSON.stringify(DEFAULT_PRESETS));
+              if (!userData.logs) userData.logs = {};
+            } else {
+              loadUserData(id);
+            }
+          }
+          globalCfg.currentUser = id;
+          saveGlobalCfg();
+          localStorage.setItem(APP_PREFIX + 'data_' + id, JSON.stringify(userData));
+          closeModal('auth-modal'); renderDashboard();
+          showToast(type === 'register' ? `註冊並同步成功：${id}` : `雲端登入成功：${id}`);
+          return;
+        } catch (err) {
+          showToast('雲端驗證失敗：' + (err.message || err.code), 'error');
+          return;
+        }
+      }
+
+      // 若尚未填入 firebaseConfig，維持本機模式
+      const users = JSON.parse(localStorage.getItem(USERS_KEY) || '{}');
+      const enc = btoa(unescape(encodeURIComponent(pw)));
+      if (type === 'register') {
+        if (users[id]) { showToast('帳號已存在，請直接登入', 'warn'); return; }
+        users[id] = enc; localStorage.setItem(USERS_KEY, JSON.stringify(users));
+      } else {
+        if (!users[id] || users[id] !== enc) { showToast('帳號或密碼錯誤', 'error'); return; }
+      }
+      globalCfg.currentUser = id;
+      saveGlobalCfg(); loadUserData(id);
+      closeModal('auth-modal'); renderDashboard();
+      showToast(type === 'register' ? `歡迎加入，${id}` : `已切換帳號：${id}`);
+    }
+    function switchToDemo() {
+      globalCfg.currentUser = 'demo';
+      saveGlobalCfg(); loadUserData('demo');
+      closeModal('auth-modal'); renderDashboard();
+      showToast('已切回 demo 展示帳號');
+    }
+
+    // ==================== BOOT ====================
+    window.addEventListener('DOMContentLoaded', () => {
+      loadGlobalCfg();
+      loadUserData(globalCfg.currentUser || 'demo');
+      setTheme(globalCfg.theme || 'glacier');
+    });
+  </script>
+</body>
+</html>
